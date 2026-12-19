@@ -1,0 +1,7 @@
+requests
+Pillow
+trafilatura
+googlenewsdecoder
+huggingface_hub
+requests-oauthlib
+playwright
