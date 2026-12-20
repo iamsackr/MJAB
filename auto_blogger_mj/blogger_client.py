@@ -1,6 +1,8 @@
 """Blogger API v3 OAuth2 client for publishing posts automatically."""
 
 import os
+import re
+import time
 from typing import List
 import requests
 
@@ -53,6 +55,13 @@ def get_recent_post_titles(blog_id: str, access_token: str, max_results: int = 3
     return [item.get("title", "") for item in items if item.get("title")]
 
 
+def _sanitize_permalink_slug(slug: str, max_len: int = 70) -> str:
+    cleaned = re.sub(r"[^a-z0-9]+", "-", (slug or "").lower()).strip("-")
+    if len(cleaned) > max_len:
+        cleaned = cleaned[:max_len].rsplit("-", 1)[0].strip("-") or cleaned[:max_len].strip("-")
+    return cleaned
+
+
 def publish_post(
     *,
     title: str,
@@ -60,30 +69,60 @@ def publish_post(
     labels: List[str],
     blog_id: str | None = None,
     is_draft: bool = False,
+    permalink_slug: str = "",
 ) -> dict:
-    """Publish a post to Blogger via Blogger API v3."""
+    """Publish a post to Blogger via Blogger API v3, preserving an English SEO permalink."""
     target_blog_id = (blog_id or _require_env("BLOGGER_BLOG_ID")).strip()
     access_token = get_access_token()
 
+    real_title = title.strip()
+    clean_slug = _sanitize_permalink_slug(permalink_slug)
+    has_non_ascii = any(ord(ch) > 127 for ch in real_title)
+    use_slug_first = bool(clean_slug and (has_non_ascii or clean_slug != _sanitize_permalink_slug(real_title)))
+    initial_title = clean_slug.replace("-", " ") if use_slug_first else real_title
+
     clean_labels = [lbl.strip()[:50] for lbl in labels if lbl and lbl.strip()][:8]
     url = f"{_BLOGGER_API}/blogs/{target_blog_id}/posts/"
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
     payload = {
         "kind": "blogger#post",
         "blog": {"id": target_blog_id},
-        "title": title.strip(),
+        "title": initial_title,
         "content": html_content,
         "labels": clean_labels,
     }
 
     resp = requests.post(
         url,
-        headers={
-            "Authorization": f"Bearer {access_token}",
-            "Content-Type": "application/json",
-        },
+        headers=headers,
         params={"isDraft": "true" if is_draft else "false"},
         json=payload,
         timeout=45,
     )
     resp.raise_for_status()
-    return resp.json()
+    post_data = resp.json()
+
+    # Blogger locks the URL slug on initial creation; PATCH restores the real Hindi title
+    # while keeping the clean English permalink.
+    if use_slug_first and post_data.get("id"):
+        patch_url = f"{_BLOGGER_API}/blogs/{target_blog_id}/posts/{post_data['id']}"
+        for attempt in range(1, 4):
+            try:
+                p_resp = requests.patch(
+                    patch_url,
+                    headers=headers,
+                    json={"title": real_title},
+                    timeout=30,
+                )
+                p_resp.raise_for_status()
+                post_data = p_resp.json()
+                break
+            except Exception as exc:
+                if attempt == 3:
+                    raise RuntimeError(f"Post created ({post_data.get('url')}) but failed to restore Hindi title: {exc}") from exc
+                time.sleep(2 * attempt)
+
+    return post_data

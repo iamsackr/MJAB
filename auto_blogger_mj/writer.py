@@ -20,7 +20,7 @@ import requests
 
 from .config import BANNED_AI_PHRASES, SITE_NAME, SITE_URL, SOCIAL_KIT_TOOLS
 from .gemini_client import extract_json, generate_text, providers_degraded
-from .social_embeds import find_official_primary_source
+from .social_embeds import find_all_sources, find_official_primary_source
 
 
 class TopicSkipped(Exception):
@@ -518,9 +518,94 @@ def _strip_fences(text: str) -> str:
     return re.sub(r"^```(?:html|json)?\s*|\s*```$", "", (text or "").strip(), flags=re.I)
 
 
-def _source_line(source_url: str, source_title: str) -> str:
-    """Build an official primary source attribution line (returns '' if no valid URL)."""
-    low = (source_url or "").lower()
+_DEVANAGARI_MAP = {
+    "\u0905": "a", "\u0906": "aa", "\u0907": "i", "\u0908": "ee", "\u0909": "u", "\u090a": "oo", "\u090b": "ri",
+    "\u090f": "e", "\u0910": "ai", "\u0913": "o", "\u0914": "au", "\u0902": "n", "\u0901": "n", "\u0903": "h",
+    "\u0915": "k", "\u0916": "kh", "\u0917": "g", "\u0918": "gh", "\u0919": "ng",
+    "\u091a": "ch", "\u091b": "chh", "\u091c": "j", "\u091d": "jh", "\u091e": "ny",
+    "\u091f": "t", "\u0920": "th", "\u0921": "d", "\u0922": "dh", "\u0923": "n",
+    "\u0924": "t", "\u0925": "th", "\u0926": "d", "\u0927": "dh", "\u0928": "n",
+    "\u092a": "p", "\u092b": "ph", "\u092c": "b", "\u092d": "bh", "\u092e": "m",
+    "\u092f": "y", "\u0930": "r", "\u0932": "l", "\u0935": "v", "\u0936": "sh", "\u0937": "sh", "\u0938": "s", "\u0939": "h",
+    "\u095c": "d", "\u095d": "dh",
+    "\u093e": "a", "\u093f": "i", "\u0940": "ee", "\u0941": "u", "\u0942": "oo", "\u0943": "ri",
+    "\u0947": "e", "\u0948": "ai", "\u094b": "o", "\u094c": "au", "\u094d": "",
+    "\u0966": "0", "\u0967": "1", "\u0968": "2", "\u0969": "3", "\u096a": "4",
+    "\u096b": "5", "\u096c": "6", "\u096d": "7", "\u096e": "8", "\u096f": "9",
+}
+
+
+def _transliterate_hindi_to_latin(text: str) -> str:
+    out = []
+    for ch in text or "":
+        if ch in _DEVANAGARI_MAP:
+            out.append(_DEVANAGARI_MAP[ch])
+        elif ch.isascii():
+            out.append(ch)
+        else:
+            out.append(" ")
+    return "".join(out)
+
+
+def _clean_slug_words(raw: str, max_len: int = 65) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", (raw or "").lower()).strip("-")
+    if len(slug) > max_len:
+        slug = slug[:max_len].rsplit("-", 1)[0].strip("-") or slug[:max_len].strip("-")
+    return slug
+
+
+def build_seo_slug(article: dict, topic_plan: dict, source_url: str = "") -> str:
+    """Return a clean lowercase ASCII SEO slug (never empty / never blog-post)."""
+    llm_slug = _clean_slug_words(str(article.get("slug") or ""))
+    if len(llm_slug.split("-")) >= 2:
+        return llm_slug
+
+    for cand in (topic_plan.get("topic"), topic_plan.get("source_title")):
+        ascii_only = re.sub(r"[^\x00-\x7f]+", " ", str(cand or ""))
+        cand_slug = _clean_slug_words(ascii_only)
+        if len(cand_slug.split("-")) >= 3:
+            return cand_slug
+
+    if source_url and "news.google.com" not in source_url:
+        import urllib.parse as _up
+        path = _up.urlparse(source_url).path.rstrip("/")
+        last_seg = path.rsplit("/", 1)[-1]
+        last_seg = re.sub(r"\.(html?|php|aspx?)$", "", last_seg, flags=re.I)
+        last_seg = re.sub(r"-\d{5,}$", "", last_seg)
+        url_slug = _clean_slug_words(last_seg)
+        if len(url_slug.split("-")) >= 2:
+            return url_slug
+
+    translit = _clean_slug_words(_transliterate_hindi_to_latin(article.get("title") or topic_plan.get("topic") or ""))
+    return translit or "manthan-jankari-update"
+
+
+def _source_line(source_url_or_list, source_title: str = "") -> str:
+    """Build a multi-source attribution line (news agency, cited links, brand X/YouTube)."""
+    if isinstance(source_url_or_list, list):
+        parts = []
+        for item in source_url_or_list:
+            if not isinstance(item, dict):
+                continue
+            url = (item.get("url") or "").strip()
+            label = (item.get("label") or "").strip()
+            if not label:
+                continue
+            safe_label = label.replace("<", "&lt;").replace(">", "&gt;")
+            low = url.lower()
+            if url and not any(b in low for b in ("trends.google.com", "news.google.com", "google.com/trends")):
+                safe_url = url.replace('"', "%22").replace(" ", "%20")
+                parts.append(
+                    f'<a href="{safe_url}" rel="nofollow noopener" target="_blank">{safe_label}</a>'
+                )
+            elif not url:
+                parts.append(safe_label)
+        if not parts:
+            return ""
+        return f'<p><strong>Source:</strong> {" | ".join(parts)}</p>'
+
+    source_url = source_url_or_list or ""
+    low = source_url.lower()
     if not source_url or any(b in low for b in ("trends.google.com", "news.google.com", "google.com/trends")):
         return ""
     safe_url = source_url.replace('"', "%22").replace(" ", "%20")
@@ -825,6 +910,7 @@ OUTPUT CONTRACT
 Return ONLY valid JSON with exactly these keys:
 {{
   "title": "headline",
+  "slug": "short-english-url-slug-3-to-7-words",
   "search_description": "description",
   "image_prompt": "image generation prompt",
   "image_alt": "descriptive alt text",
@@ -1011,11 +1097,18 @@ def write_humanized_article(topic_plan: dict, recent_formats=None, recent_summar
         raise TopicSkipped("Draft came back without an article body.")
 
     # Fix the body in one editorial pass. Keep the original source as the factual basis.
-    official_url, official_label = find_official_primary_source(
+    all_sources = find_all_sources(
         topic_plan.get("topic") or source_title,
         source_url=source_url,
+        source_name=topic_plan.get("source") or "",
+        source_text=source_text,
+        category=topic_plan.get("category") or "",
+        format_name=fmt["name"],
     )
-    source_line = _source_line(official_url or "", official_label or "")
+    first_linked = next((s for s in all_sources if s.get("url")), {})
+    official_url = first_linked.get("url", "")
+    official_label = first_linked.get("label", "")
+    source_line = _source_line(all_sources)
     html = _clean_body_html(html)
     checked = generate_text(
         _fact_check_prompt(
@@ -1064,6 +1157,7 @@ def write_humanized_article(topic_plan: dict, recent_formats=None, recent_summar
         ).strip()
 
     article["title"] = (article.get("title") or topic_plan.get("topic") or "").strip()
+    article["slug"] = build_seo_slug(article, topic_plan, source_url)
     article["search_description"] = (
         article.get("search_description")
         or topic_plan.get("search_description")
@@ -1077,6 +1171,7 @@ def write_humanized_article(topic_plan: dict, recent_formats=None, recent_summar
     article["source_title"] = source_title
     article["official_source_url"] = official_url or ""
     article["official_source_label"] = official_label or ""
+    article["sources"] = all_sources
     article["reference_text"] = source_text
     article["format_used"] = fmt["name"]
     article["source_word_count"] = _source_word_count(source_text)
@@ -1100,9 +1195,13 @@ def rewrite_to_pass_gate(article: dict, reasons: List[str], pass_no: int = 1) ->
         "- " + re.sub(r"\s+", " ", re.sub(r"\d[\d,\.]*%?", "", reason)).strip(" :[]'\"")
         for reason in (reasons or [])
     )
-    official_url = article.get("official_source_url", "")
-    official_label = article.get("official_source_label", "Official Announcement")
-    source_line = _source_line(official_url, official_label) if official_url else ""
+    saved_sources = article.get("sources")
+    if saved_sources:
+        source_line = _source_line(saved_sources)
+    else:
+        official_url = article.get("official_source_url", "")
+        official_label = article.get("official_source_label", "Official Announcement")
+        source_line = _source_line(official_url, official_label) if official_url else ""
 
     reference_words = _source_word_count(reference)
     thin_source = reference_words < _THIN_SOURCE_WORDS

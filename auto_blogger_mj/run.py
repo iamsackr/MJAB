@@ -18,7 +18,7 @@ from .quality_gate import evaluate as evaluate_quality
 from .social_embeds import inject_embeds_into_html
 from .social_poster import publish_to_social_media
 from .trends import collect_candidates, pick_best_discover_topic
-from .writer import TopicSkipped, rewrite_to_pass_gate, write_humanized_article
+from .writer import TopicSkipped, build_seo_slug, rewrite_to_pass_gate, write_humanized_article
 
 _PKG_DIR = Path(__file__).resolve().parent
 _REPO_ROOT = _PKG_DIR.parent
@@ -129,8 +129,11 @@ def _finalize_and_publish(
             embed_query,
             source_url=chosen_plan.get("source_url", ""),
         )
+    seo_slug = chosen_article.get("slug") or build_seo_slug(
+        chosen_article, chosen_plan, chosen_plan.get("source_url", "")
+    )
     if not slug:
-        slug = f"{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%d-%H%M')}-{slugify(title)}"
+        slug = f"{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%d-%H%M')}-{slugify(seo_slug)}"
 
     if not dry_run:
         _save_checkpoint(
@@ -239,6 +242,7 @@ def _finalize_and_publish(
                 html_content=final_html,
                 labels=post_labels,
                 is_draft=False,
+                permalink_slug=seo_slug,
             )
             break
         except Exception as pub_exc:
