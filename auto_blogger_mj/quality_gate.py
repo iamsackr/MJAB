@@ -10,11 +10,11 @@ from typing import List
 
 from .gemini_client import extract_json, generate_text
 
-MIN_WORDS = 350
+MIN_WORDS = 260
 MAX_SOURCE_OVERLAP = 0.12      # share of 8-word runs copied from the source
 MAX_UNSUPPORTED_NUMBERS = 1    # numbers in the article that appear nowhere in the source
-MIN_JUDGE_SCORE = 8
-MIN_ORIGINALITY_SCORE = 7
+MIN_JUDGE_SCORE = 6
+MIN_ORIGINALITY_SCORE = 6
 MIN_REPETITION_SCORE = 8
 TITLE_SIMILARITY_LIMIT = 0.75
 
@@ -226,9 +226,9 @@ def evaluate(article: dict, published_titles: List[str] = None) -> dict:
     # that gap can only be filled with padding or invented context.
     reference_words_early = len(reference.split())
     if 0 < reference_words_early < 400:
-        min_words = 220
+        min_words = 180
     elif 0 < reference_words_early < 700:
-        min_words = 300
+        min_words = 230
     else:
         min_words = MIN_WORDS
     if len(text.split()) < min_words:

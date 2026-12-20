@@ -61,12 +61,11 @@ NICHE_KEYWORDS = [
 # Direct Hindi News & Niche RSS feeds (real publisher URLs with full readable source text)
 DIRECT_TECH_RSS_FEEDS = [
     "https://www.aajtak.in/rssfeeds/?id=home",
-    "https://ndtv.in/rss",
-    "https://www.jagran.com/rss/news/national.xml",
-    "https://www.amarujala.com/rss/breaking-news.xml",
-    "https://hindi.news18.com/rss/india.xml",
     "https://www.abplive.com/home/feed",
-    "https://www.livehindustan.com/rss/national.xml",
+    "https://www.amarujala.com/rss/breaking-news.xml",
+    "https://zeenews.india.com/hindi/rss/india.xml",
+    "https://www.jansatta.com/feed/",
+    "https://navbharattimes.indiatimes.com/rssfeedsdefault.cms",
 ]
 
 # Targeted Google News RSS feeds (Hindi India) covering all 8 high-reach Discover categories

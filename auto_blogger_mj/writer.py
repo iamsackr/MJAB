@@ -112,7 +112,7 @@ _FORMATS = [
     {
         "name": "straight news brief",
         "brief": "A concise news-desk report. Lead with the confirmed development, attribute it, explain its immediate significance and state the important unknowns. Use 4-7 strong paragraphs and no headings or lists.",
-        "words": (360, 480),
+        "words": (450, 620),
     },
     {
         "name": "news report",

@@ -501,12 +501,19 @@ def main() -> None:
     # published mix stays at 30/25/20/15/10 even when a fallback category
     # had to be used in an earlier run.
     category_mix = {
-        "Sarkari Yojana": 25,
-        "Finance": 25,
-        "Entertainment": 20,
-        "Cricket": 15,
-        "Auto": 10,
+        "India": 10,
+        "Finance": 10,
+        "Gold Silver": 8,
+        "Sarkari Yojana": 12,
+        "Jobs": 8,
+        "Education": 7,
+        "Auto": 8,
+        "Tech": 8,
+        "Cricket": 8,
+        "Entertainment": 8,
         "Lifestyle": 5,
+        "Health": 4,
+        "Festival": 4,
     }
     recent_cats = [
         p.get("category") for p in past_posts if p.get("category") in category_mix
