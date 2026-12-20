@@ -36,7 +36,7 @@ class TrendCandidate:
 
     @property
     def fingerprint(self) -> str:
-        norm = re.sub(r"[^a-z0-9]+", " ", self.title.lower()).strip()
+        norm = re.sub(r"[^\u0900-\u097Fa-z0-9]+", " ", self.title.lower()).strip()
         return hashlib.sha256(norm.encode("utf-8")).hexdigest()[:16]
 
 
@@ -335,7 +335,7 @@ def collect_candidates(
             if clean_url and clean_url in bad_urls:
                 continue
             fp = c.fingerprint
-            norm = re.sub(r"[^a-z0-9]+", " ", c.title.lower()).strip()
+            norm = re.sub(r"[^\u0900-\u097Fa-z0-9]+", " ", c.title.lower()).strip()
             if fp in seen_fp or norm in norm_excluded:
                 continue
             if any(_is_same_event(c.title, ex) for ex in excluded_titles if ex):
@@ -372,12 +372,14 @@ def collect_candidates(
 
 
 _CATEGORY_KEYWORDS = {
-    "Finance": ["sona","chandi","gold","silver","petrol","diesel","upi","bank","fd","share","sensex","nifty","सोना","चांदी","पेट्रोल","बैंक"],
-    "Sarkari Yojana": ["sarkari","yojana","naukri","bharti","exam","result","admit","railway","ssc","kisan","ration","awas","सरकारी","योजना","नौकरी","भर्ती","परीक्षा","किसान"],
-    "Auto": ["bike","scooter","car","suv","ev","electric","mileage","launch","बाइक","कार","स्कूटर"],
-    "Cricket": ["cricket","ipl","wpl","match","wicket","century","क्रिकेट","मैच"],
-    "Lifestyle": ["recipe","festival","health","habit","confidence","outfit","रेसिपी","त्योहार","सेहत"],
-    "Entertainment": ["bollywood","film","box office","ott","serial","actor","actress","फिल्म","बॉक्स ऑफिस"],
+    "Finance": ["sona","chandi","gold","silver","petrol","diesel","upi","bank","fd","epfo","pf","da hike","8th pay","pension","rbi","share","sensex","nifty","sip","loan","सोना","चांदी","पेट्रोल","बैंक","पेंशन"],
+    "Sarkari Yojana": ["sarkari","yojana","kisan","pm kisan","ration","awas","ladli","ayushman","aadhaar","pan","fastag","lpg","सरकारी","योजना","किसान","राशन","आवास","आधार"],
+    "Auto": ["bike","scooter","car","suv","ev","electric","mileage","tata","maruti","mahindra","honda","hero","tvs","ola","ather","बाइक","कार","स्कूटर","माइलेज"],
+    "Tech": ["5g","smartphone","phone","iphone","samsung","redmi","xiaomi","realme","vivo","oneplus","jio","airtel","vi","bsnl","recharge","whatsapp","ai","flipkart","amazon","cyber","मोबाइल","स्मार्टफोन","रिचार्ज","व्हाट्सएप"],
+    "Cricket": ["cricket","ipl","wpl","match","bcci","wicket","century","virat","kohli","rohit","dhoni","bumrah","gill","क्रिकेट","मैच","कोहली","रोहित","धोनी"],
+    "Entertainment": ["bollywood","film","movie","box office","ott","netflix","prime","jiohotstar","bigg boss","south","serial","actor","actress","फिल्म","बॉक्स ऑफिस","बॉलीवुड"],
+    "Lifestyle": ["rashifal","horoscope","ekadashi","purnima","grahan","vastu","recipe","festival","health","habit","राशिफल","एकादशी","ग्रहण","वास्तु","त्योहार","सेहत"],
+    "Education": ["naukri","bharti","exam","result","admit card","board","cbse","up board","ssc","railway","upsc","police","नौकरी","भर्ती","परीक्षा","रिजल्ट","एडमिट कार्ड"],
 }
 
 
@@ -454,7 +456,7 @@ def pick_best_discover_topic(
             "announcements, or products — every post must be a completely different event):\n"
             f"{recent_lines}\n"
         )
-    prompt = f"""You are the Managing Editor for Manthan Jankari (manthanjankari.com), a Hindi Google Discover website for Indian readers, covering Finance, Sarkari Yojana, Auto, Cricket, Lifestyle and Entertainment.
+    prompt = f"""You are the Managing Editor for Manthan Jankari (manthanjankari.com), a Hindi Google Discover website for Indian readers, covering Finance, Sarkari Yojana, Auto, Tech, Cricket, Entertainment, Lifestyle and Education.
 
 Below are live trending topics right now:
 {formatted}

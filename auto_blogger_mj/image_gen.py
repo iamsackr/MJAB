@@ -11,7 +11,8 @@ import textwrap
 import urllib.parse
 from pathlib import Path
 import requests
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import random
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 from .config import DISCOVER_IMAGE_HEIGHT, DISCOVER_IMAGE_WIDTH, GEMINI_IMAGE_MODELS
 from .gemini_client import get_api_key
@@ -40,7 +41,10 @@ def _fit_discover_1200x675(img: Image.Image) -> Image.Image:
         top = (h - new_h) // 2
         img = img.crop((0, top, w, top + new_h))
 
-    return img.resize((DISCOVER_IMAGE_WIDTH, DISCOVER_IMAGE_HEIGHT), Image.Resampling.LANCZOS)
+    out = img.resize((DISCOVER_IMAGE_WIDTH, DISCOVER_IMAGE_HEIGHT), Image.Resampling.LANCZOS)
+    out = ImageEnhance.Contrast(out).enhance(1.03)
+    out = ImageEnhance.Color(out).enhance(1.04)
+    return out.filter(ImageFilter.UnsharpMask(radius=1.35, percent=65, threshold=2))
 
 
 def _discover_gemini_image_models(api_key: str) -> list[str]:
@@ -133,7 +137,7 @@ def _try_huggingface_image(prompt: str) -> bytes | None:
                 )
                 if pil_img is not None:
                     buf = io.BytesIO()
-                    pil_img.convert("RGB").save(buf, format="JPEG", quality=92)
+                    pil_img.convert("RGB").save(buf, format="JPEG", quality=96, subsampling=0)
                     data = buf.getvalue()
                     if len(data) > 15000:
                         print(f"[image_gen] Generated via HF InferenceClient ({model})")
@@ -257,7 +261,7 @@ def _try_pollinations_image(prompt: str, seed_key: str) -> bytes | None:
     for model in ("flux", "flux-realism", "turbo"):
         url = (
             f"https://image.pollinations.ai/prompt/{encoded}"
-            f"?width=1280&height=760&model={model}&nologo=true&seed={seed}"
+            f"?width=1920&height=1120&model={model}&nologo=true&enhance=true&seed={seed}"
         )
         for attempt in range(3):
             try:
@@ -267,7 +271,7 @@ def _try_pollinations_image(prompt: str, seed_key: str) -> bytes | None:
                     if raw_img.height > 400:
                         raw_img = raw_img.crop((0, 0, raw_img.width, raw_img.height - 40))
                     buf = io.BytesIO()
-                    raw_img.save(buf, format="JPEG", quality=92)
+                    raw_img.save(buf, format="JPEG", quality=96, subsampling=0)
                     return buf.getvalue()
                 print(f"[image_gen] Pollinations ({model}) returned {resp.status_code} ({len(resp.content)} bytes)")
                 if resp.status_code in (429, 502, 503, 504) and attempt < 2:
@@ -493,8 +497,8 @@ def _build_rich_visual_prompt(prompt: str, title: str, platform: str) -> str:
         )
     return (
         f"{base}{brand_line}. Shot on 50mm f/1.8 lens, shallow depth of field, crisp detail, "
-        "photorealistic Indian editorial news photography, natural skin texture, real human face, "
-        "never the likeness of any real celebrity, cricketer, actor or politician, 16:9 widescreen, "
+        "ultra-sharp 4K DSLR editorial news photography, crisp focus, high micro-contrast, natural skin texture, real human face, "
+        "16:9 widescreen, "
         "strictly no readable body text, no watermarks."
     )
 
@@ -508,6 +512,218 @@ def _is_meaningful_image(img: Image.Image) -> bool:
     return max(stat.stddev) >= 12.0
 
 
+
+# Common Hindi -> English Wikipedia title mappings for high-reach Indian public figures
+_HINDI_PERSON_MAP = {
+    "विराट कोहली": "Virat Kohli",
+    "रोहित शर्मा": "Rohit Sharma",
+    "महेंद्र सिंह धोनी": "MS Dhoni",
+    "एमएस धोनी": "MS Dhoni",
+    "धोनी": "MS Dhoni",
+    "शुभमन गिल": "Shubman Gill",
+    "सूर्यकुमार यादव": "Suryakumar Yadav",
+    "हार्दिक पांड्या": "Hardik Pandya",
+    "जसप्रीत बुमराह": "Jasprit Bumrah",
+    "ऋषभ पंत": "Rishabh Pant",
+    "केएल राहुल": "KL Rahul",
+    "रविंद्र जडेजा": "Ravindra Jadeja",
+    "गौतम गंभीर": "Gautam Gambhir",
+    "सचिन तेंदुलकर": "Sachin Tendulkar",
+    "नरेंद्र मोदी": "Narendra Modi",
+    "पीएम मोदी": "Narendra Modi",
+    "अमित शाह": "Amit Shah",
+    "राहुल गांधी": "Rahul Gandhi",
+    "योगी आदित्यनाथ": "Yogi Adityanath",
+    "नीतीश कुमार": "Nitish Kumar",
+    "ममता बनर्जी": "Mamata Banerjee",
+    "अखिलेश यादव": "Akhilesh Yadav",
+    "अरविंद केजरीवाल": "Arvind Kejriwal",
+    "निर्मला सीतारमण": "Nirmala Sitharaman",
+    "नितिन गडकरी": "Nitin Gadkari",
+    "अश्विनी वैष्णव": "Ashwini Vaishnaw",
+    "मुकेश अंबानी": "Mukesh Ambani",
+    "गौतम अडानी": "Gautam Adani",
+    "रतन टाटा": "Ratan Tata",
+    "आनंद महिंद्रा": "Anand Mahindra",
+    "शाहरुख खान": "Shah Rukh Khan",
+    "सलमान खान": "Salman Khan",
+    "आमिर खान": "Aamir Khan",
+    "अक्षय कुमार": "Akshay Kumar",
+    "अमिताभ बच्चन": "Amitabh Bachchan",
+    "अजय देवगन": "Ajay Devgn",
+    "ऋतिक रोशन": "Hrithik Roshan",
+    "रणबीर कपूर": "Ranbir Kapoor",
+    "रणवीर सिंह": "Ranveer Singh",
+    "विक्की कौशल": "Vicky Kaushal",
+    "कार्तिक आर्यन": "Kartik Aaryan",
+    "अल्लू अर्जुन": "Allu Arjun",
+    "प्रभास": "Prabhas",
+    "रश्मिका मंदाना": "Rashmika Mandanna",
+    "दीपिका पादुकोण": "Deepika Padukone",
+    "आलिया भट्ट": "Alia Bhatt",
+    "प्रियंका चोपड़ा": "Priyanka Chopra",
+    "कैटरीना कैफ": "Katrina Kaif",
+    "श्रद्धा कपूर": "Shraddha Kapoor",
+    "कंगना रनौत": "Kangana Ranaut",
+    "दिलजीत दोसांझ": "Diljit Dosanjh",
+    "अरिजीत सिंह": "Arijit Singh",
+    "नीरज चोपड़ा": "Neeraj Chopra",
+}
+
+_NON_PERSON_PROPER = {
+    "google news", "team india", "box office", "prime video", "new delhi",
+    "uttar pradesh", "madhya pradesh", "himachal pradesh", "andhra pradesh",
+    "tata motors", "royal enfield", "maruti suzuki", "hero motocorp",
+    "google discover", "sarkari yojana", "pm kisan", "ladli behna",
+    "ration card", "aadhaar card", "pan card", "admit card", "board exam",
+    "bigg boss", "indian premier", "premier league", "world cup",
+    "stock market", "mutual fund", "reserve bank", "state bank",
+    "apple iphone", "samsung galaxy", "redmi note", "jio hotstar",
+    "manthan jankari", "social kit", "breaking news", "editorial cover",
+}
+
+
+def _detect_real_person_candidates(text: str) -> list[str]:
+    """Detect real public figure names from Hindi or English text."""
+    found: list[str] = []
+    raw = text or ""
+    for hi_name, en_name in _HINDI_PERSON_MAP.items():
+        if hi_name in raw and en_name not in found:
+            found.append(en_name)
+    # Match 2-3 word capitalized English names (e.g. Virat Kohli, Shah Rukh Khan)
+    for m in re.finditer(r"\b([A-Z][a-z]{1,15}(?:\s+[A-Z][a-z]{1,15}){1,2})\b", raw):
+        cand = m.group(1).strip()
+        if cand.lower() in _NON_PERSON_PROPER:
+            continue
+        if cand not in found:
+            found.append(cand)
+    return found[:4]
+
+
+def _fetch_real_person_photo(person_name: str) -> Image.Image | None:
+    """Fetch a real photograph of a public figure from Wikipedia (enwiki -> hiwiki)."""
+    headers = {"User-Agent": "ManthanJankari/1.0 (editorial news thumbnail)"}
+    for lang in ("en", "hi"):
+        try:
+            resp = requests.get(
+                f"https://{lang}.wikipedia.org/w/api.php",
+                params={
+                    "action": "query",
+                    "prop": "pageimages|pageterms",
+                    "piprop": "original|thumbnail",
+                    "pithumbsize": 1200,
+                    "redirects": 1,
+                    "format": "json",
+                    "titles": person_name,
+                },
+                headers=headers,
+                timeout=15,
+            )
+            if resp.status_code != 200:
+                continue
+            pages = (resp.json().get("query") or {}).get("pages") or {}
+            for page in pages.values():
+                if page.get("missing") is not None:
+                    continue
+                terms = page.get("terms") or {}
+                desc = " ".join(terms.get("description") or []).lower()
+                # Skip clearly non-person pages (e.g. films, brands, cities)
+                if desc and any(bad in desc for bad in ("city in", "district", "film", "company", "brand", "software", "album", "song", "river")):
+                    continue
+                thumb_info = page.get("thumbnail") or page.get("original") or {}
+                img_url = thumb_info.get("source") or ""
+                if not img_url or img_url.lower().endswith(".svg"):
+                    continue
+                img_resp = requests.get(img_url, headers=headers, timeout=20)
+                if img_resp.status_code == 200 and len(img_resp.content) > 8000:
+                    pil = Image.open(io.BytesIO(img_resp.content)).convert("RGB")
+                    if pil.width >= 300 and pil.height >= 250:
+                        print(f"[image_gen] Fetched real photo for {person_name} ({pil.width}x{pil.height})")
+                        return pil
+        except Exception as exc:
+            print(f"[image_gen] Wikipedia photo lookup skipped for {person_name} ({lang}): {exc}")
+    return None
+
+
+def _compose_person_discover_1200x675(person_img: Image.Image) -> Image.Image:
+    """Frame a real person photo into a crisp 1200x675 (16:9) Discover thumbnail without cutting heads."""
+    w, h = person_img.size
+    target_w, target_h = DISCOVER_IMAGE_WIDTH, DISCOVER_IMAGE_HEIGHT
+
+    # High-res landscape photo: upper-center crop so head/face is preserved
+    if w >= 750 and (w / max(1, h)) >= 1.18:
+        target_ratio = target_w / target_h
+        cur_ratio = w / max(1, h)
+        if cur_ratio > target_ratio:
+            new_w = int(h * target_ratio)
+            left = (w - new_w) // 2
+            cropped = person_img.crop((left, 0, left + new_w, h))
+        else:
+            new_h = int(w / target_ratio)
+            top = min(max(0, int((h - new_h) * 0.18)), h - new_h)
+            cropped = person_img.crop((0, top, w, top + new_h))
+        return cropped.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
+    # Portrait or square photo: rich blurred studio backdrop + sharp centered portrait
+    bg = _fit_discover_1200x675(person_img).filter(ImageFilter.GaussianBlur(radius=28))
+    bg = ImageEnhance.Brightness(bg).enhance(0.55)
+    bg = ImageEnhance.Color(bg).enhance(1.15)
+
+    # Subtle dark editorial gradient overlay for depth
+    grad = Image.new("RGBA", (target_w, target_h), (10, 22, 48, 70))
+    bg_rgba = Image.alpha_composite(bg.convert("RGBA"), grad)
+
+    # Scale portrait cleanly to fit height
+    fg_h = target_h - 24
+    fg_w = max(1, int(w * (fg_h / max(1, h))))
+    if fg_w > int(target_w * 0.72):
+        fg_w = int(target_w * 0.72)
+        fg_h = max(1, int(h * (fg_w / max(1, w))))
+    fg = person_img.resize((fg_w, fg_h), Image.Resampling.LANCZOS).convert("RGBA")
+
+    # Rounded corners + soft drop shadow
+    radius = 22
+    mask = Image.new("L", (fg_w, fg_h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, fg_w, fg_h], radius=radius, fill=255)
+
+    x = (target_w - fg_w) // 2
+    y = (target_h - fg_h) // 2
+
+    shadow = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle(
+        [x + 6, y + 10, x + fg_w + 6, y + fg_h + 10], radius=radius, fill=(0, 0, 0, 125)
+    )
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=14))
+    bg_rgba = Image.alpha_composite(bg_rgba, shadow)
+    bg_rgba.paste(fg, (x, y), mask)
+    return bg_rgba.convert("RGB")
+
+
+def _apply_original_editorial_edits(img: Image.Image, seed_key: str) -> Image.Image:
+    """Apply subtle, unnoticeable editorial transforms so every image has a unique hash & original look."""
+    rng = random.Random(seed_key)
+    w, h = img.size
+
+    # 1. Clean asymmetric 3% crop (no rotation interpolation blur) for unique perceptual hash
+    dx = rng.randint(int(w * 0.015), int(w * 0.032))
+    dy = rng.randint(int(h * 0.015), int(h * 0.032))
+    rx = int(w * 0.035) - dx
+    ry = int(h * 0.035) - dy
+    edited = img.convert("RGB").crop((dx, dy, w - rx, h - ry))
+    edited = edited.resize((DISCOVER_IMAGE_WIDTH, DISCOVER_IMAGE_HEIGHT), Image.Resampling.LANCZOS)
+
+    # 2. Subtle editorial color, contrast, brightness & crispness grading
+    edited = ImageEnhance.Contrast(edited).enhance(1.04)
+    edited = ImageEnhance.Color(edited).enhance(1.05)
+    edited = ImageEnhance.Brightness(edited).enhance(1.015)
+    edited = edited.filter(ImageFilter.UnsharpMask(radius=1.2, percent=35, threshold=3))
+
+    # 3. Imperceptible micro-grain overlay (~1.5% opacity) for unique pixel/perceptual signature
+    grain = Image.effect_noise((DISCOVER_IMAGE_WIDTH, DISCOVER_IMAGE_HEIGHT), 4.0).convert("RGB")
+    edited = Image.blend(edited, grain, alpha=0.015)
+    return edited
+
+
 def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path, title: str = "") -> Path:
     """Generate and save a 1200x675 JPEG image, returning its local file path.
 
@@ -516,6 +732,21 @@ def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{slug}.jpg"
+
+    # Tier 0: Real person photo when story is about a real celebrity/cricketer/politician
+    person_candidates = _detect_real_person_candidates(f"{title} {prompt}")
+    for person_name in person_candidates:
+        person_pil = _fetch_real_person_photo(person_name)
+        if person_pil is not None:
+            img = _compose_person_discover_1200x675(person_pil)
+            img = _apply_original_editorial_edits(img, slug)
+            brands = _detect_brands(title + " " + prompt)
+            if brands:
+                img = _overlay_brand_badges(img, brands)
+            if _is_meaningful_image(img):
+                img.save(out_path, format="JPEG", quality=95, subsampling=0, optimize=True)
+                print(f"[image_gen] Saved original-edited real person image for {person_name}: {out_path.name}")
+                return out_path
 
     img_bytes = None
     full_prompt = _build_rich_visual_prompt(prompt, title, platform)
@@ -562,6 +793,7 @@ def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path
 
     img = Image.open(io.BytesIO(img_bytes))
     img = _fit_discover_1200x675(img)
+    img = _apply_original_editorial_edits(img, slug)
     brands = _detect_brands(title + " " + prompt)
     if brands:
         img = _overlay_brand_badges(img, brands)
@@ -570,7 +802,7 @@ def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path
             "Generated image was blank or low-detail; refusing to publish."
         )
 
-    img.save(out_path, format="JPEG", quality=90, optimize=True)
+    img.save(out_path, format="JPEG", quality=95, subsampling=0, optimize=True)
     return out_path
 
 

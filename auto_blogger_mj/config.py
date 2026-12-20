@@ -1,4 +1,4 @@
-"""Configuration, niche feeds, internal tool URLs, and anti-AI-cliché rules."""
+﻿"""Configuration, niche feeds, internal tool URLs, and anti-AI-cliché rules."""
 
 SITE_NAME = "Manthan Jankari"
 SITE_URL = "https://www.manthanjankari.com"
@@ -19,32 +19,41 @@ GEMINI_IMAGE_MODELS = [
     "gemini-3.1-flash-image",
 ]
 
-# Full HD 16:9 Google Discover image dimensions (1920x1080)
-DISCOVER_IMAGE_WIDTH = 1920
-DISCOVER_IMAGE_HEIGHT = 1080
+# Full HD 16:9 Google Discover image dimensions (1200x675)
+DISCOVER_IMAGE_WIDTH = 1200
+DISCOVER_IMAGE_HEIGHT = 675
 
 # Exact Blogger menu categories (every post gets "Blog" + one primary category)
 MENU_CATEGORIES = [
     "Finance",
     "Sarkari Yojana",
     "Auto",
+    "Tech",
     "Cricket",
-    "Lifestyle",
     "Entertainment",
+    "Lifestyle",
+    "Education",
 ]
 
 # Niche keywords used to filter Google Trends & score news items
 NICHE_KEYWORDS = [
-    "sona", "chandi", "gold", "silver", "petrol", "diesel", "upi", "bank", "fd",
-    "sarkari", "yojana", "naukri", "bharti", "exam", "result", "admit card",
-    "railway", "ssc", "bike", "scooter", "car", "suv", "ev", "mileage",
-    "cricket", "ipl", "wpl", "match", "bollywood", "film", "box office",
-    "recipe", "festival", "health", "paisa", "salary", "kisan", "pm kisan",
-    "सोना", "चांदी", "सरकारी", "योजना", "नौकरी", "भर्ती", "परीक्षा",
-    "क्रिकेट", "बाइक", "फिल्म", "पेट्रोल", "किसान",
+    "sona", "chandi", "gold", "silver", "petrol", "diesel", "upi", "bank", "fd", "epfo", "pf",
+    "da hike", "8th pay", "pension", "rbi", "share", "sensex", "nifty", "sip", "loan",
+    "sarkari", "yojana", "kisan", "pm kisan", "awas", "ladli behna", "ration card", "ayushman",
+    "aadhaar", "pan card", "fastag", "lpg", "cylinder",
+    "bike", "scooter", "car", "suv", "ev", "electric", "mileage", "tata", "maruti", "mahindra",
+    "honda", "hero", "tvs", "ola", "ather", "royal enfield",
+    "5g", "smartphone", "iphone", "samsung", "redmi", "xiaomi", "realme", "vivo", "oneplus",
+    "jio", "airtel", "vi", "bsnl", "recharge", "whatsapp", "ai", "flipkart", "amazon", "cyber",
+    "cricket", "ipl", "wpl", "match", "bcci", "virat", "kohli", "rohit", "dhoni", "bumrah", "gill",
+    "bollywood", "film", "box office", "ott", "netflix", "prime", "jiohotstar", "bigg boss", "south",
+    "rashifal", "horoscope", "ekadashi", "purnima", "grahan", "vastu", "festival", "health", "recipe",
+    "naukri", "bharti", "exam", "result", "admit card", "board", "cbse", "up board", "ssc", "railway",
+    "सोना", "चांदी", "सरकारी", "योजना", "नौकरी", "भर्ती", "परीक्षा", "रिजल्ट", "एडमिट कार्ड",
+    "क्रिकेट", "बाइक", "कार", "स्कूटर", "फिल्म", "पेट्रोल", "किसान", "राशिफल", "मोबाइल", "रिचार्ज",
 ]
 
-# Direct Tech, AI & Social RSS feeds (real publisher URLs with full readable source text)
+# Direct Hindi News & Niche RSS feeds (real publisher URLs with full readable source text)
 DIRECT_TECH_RSS_FEEDS = [
     "https://www.aajtak.in/rssfeeds/?id=home",
     "https://ndtv.in/rss",
@@ -52,38 +61,44 @@ DIRECT_TECH_RSS_FEEDS = [
     "https://www.amarujala.com/rss/breaking-news.xml",
     "https://hindi.news18.com/rss/india.xml",
     "https://www.abplive.com/home/feed",
+    "https://www.livehindustan.com/rss/national.xml",
 ]
 
-# Targeted Google News RSS feeds (1h-2h fresh window) prioritizing social platforms, creator tips & latest tech
+# Targeted Google News RSS feeds (Hindi India) covering all 8 high-reach Discover categories
 GOOGLE_NEWS_RSS_FEEDS = [
-    "https://news.google.com/rss/search?q=sona+chandi+bhav+OR+petrol+diesel+bhav+OR+UPI+rule&hl=hi&gl=IN&ceid=IN:hi",
-    "https://news.google.com/rss/search?q=sarkari+yojana+OR+sarkari+naukri+OR+railway+bharti+OR+SSC+exam&hl=hi&gl=IN&ceid=IN:hi",
-    "https://news.google.com/rss/search?q=nayi+bike+launch+OR+electric+scooter+OR+budget+SUV+India&hl=hi&gl=IN&ceid=IN:hi",
-    "https://news.google.com/rss/search?q=cricket+IPL+OR+Team+India+match&hl=hi&gl=IN&ceid=IN:hi",
-    "https://news.google.com/rss/search?q=Bollywood+film+box+office+OR+OTT+release&hl=hi&gl=IN&ceid=IN:hi",
-    "https://news.google.com/rss/search?q=PM+Kisan+OR+ladli+behna+OR+ration+card+OR+awas+yojana&hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=sona+chandi+bhav+OR+EPFO+OR+DA+hike+OR+8th+pay+commission+OR+UPI+rule&hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=PM+Kisan+OR+ladli+behna+OR+ration+card+OR+awas+yojana+OR+aadhaar+pan+rule&hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=nayi+bike+launch+OR+electric+scooter+OR+budget+SUV+mileage+India&hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=budget+5G+smartphone+India+OR+Jio+Airtel+BSNL+recharge+plan+OR+WhatsApp+feature&hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=cricket+IPL+OR+Team+India+playing+XI+OR+Virat+Kohli+OR+Rohit+Sharma&hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=Bollywood+box+office+OR+OTT+release+Netflix+Prime+OR+South+Hindi+dubbed+movie&hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=aaj+ka+rashifal+OR+ekadashi+muhurat+OR+grahan+OR+health+tips+hindi&hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=sarkari+naukri+OR+railway+SSC+bharti+OR+board+exam+result+admit+card&hl=hi&gl=IN&ceid=IN:hi",
 ]
 
-# Google Trends daily RSS feeds (filtered by NICHE_KEYWORDS)
+# Google Trends daily RSS feeds (India)
 GOOGLE_TRENDS_RSS_FEEDS = [
     "https://trends.google.com/trending/rss?geo=IN",
-    "https://trends.google.com/trending/rss?geo=IN",
-    "https://trends.google.com/trending/rss?geo=GB",
 ]
 
-# Reddit hot/rising JSON feeds for creator pain points & trending discussions
+# Reddit hot/rising JSON feeds (optional extra signal)
 REDDIT_JSON_FEEDS = [
-    "https://www.reddit.com/r/youtubers/hot.json?limit=15",
-    "https://www.reddit.com/r/NewTubers/hot.json?limit=15",
-    "https://www.reddit.com/r/SocialMediaMarketing/hot.json?limit=15",
-    "https://www.reddit.com/r/TikTok/hot.json?limit=15",
+    "https://www.reddit.com/r/IndiaTech/hot.json?limit=15",
+    "https://www.reddit.com/r/CarsIndia/hot.json?limit=15",
+    "https://www.reddit.com/r/Cricket/hot.json?limit=15",
 ]
 
-# Verified tool URLs on socialkittools.com for natural internal linking
+# Internal category links on manthanjankari.com for natural internal linking
 SOCIAL_KIT_TOOLS = {
     "general": [
         ("फाइनेंस की ताज़ा खबरें", f"{SITE_URL}/search/label/Finance"),
         ("सरकारी योजना की जानकारी", f"{SITE_URL}/search/label/Sarkari%20Yojana"),
+        ("ऑटो और नई बाइक-कार अपडेट्स", f"{SITE_URL}/search/label/Auto"),
+        ("टेक, 5G फोन और रिचार्ज प्लान", f"{SITE_URL}/search/label/Tech"),
+        ("क्रिकेट और IPL लाइव अपडेट्स", f"{SITE_URL}/search/label/Cricket"),
+        ("मनोरंजन, OTT और बॉलीवुड खबरें", f"{SITE_URL}/search/label/Entertainment"),
+        ("लाइफस्टाइल, राशिफल और धर्म", f"{SITE_URL}/search/label/Lifestyle"),
+        ("शिक्षा, रिजल्ट और सरकारी नौकरी", f"{SITE_URL}/search/label/Education"),
     ],
 }
 
