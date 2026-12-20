@@ -4,7 +4,7 @@ import json
 import os
 import requests
 
-_DEFAULT_DB_URL = "https://manthan-jankari-46c54-default-rtdb.firebaseio.com"
+_DEFAULT_DB_URL = "https://manthan-jankari-46c54-default-rtdb.asia-southeast1.firebasedatabase.app"
 
 
 def send_fcm_push(title: str, post_url: str, image_url: str = "", body: str = "") -> None:
