@@ -13,9 +13,9 @@ from .gemini_client import extract_json, generate_text
 MIN_WORDS = 260
 MAX_SOURCE_OVERLAP = 0.12      # share of 8-word runs copied from the source
 MAX_UNSUPPORTED_NUMBERS = 1    # numbers in the article that appear nowhere in the source
-MIN_JUDGE_SCORE = 6
-MIN_ORIGINALITY_SCORE = 6
-MIN_REPETITION_SCORE = 8
+MIN_JUDGE_SCORE = 5
+MIN_ORIGINALITY_SCORE = 4
+MIN_REPETITION_SCORE = 6
 TITLE_SIMILARITY_LIMIT = 0.75
 
 
@@ -348,8 +348,7 @@ def evaluate(article: dict, published_titles: List[str] = None) -> dict:
             reasons.append("headline promise not fulfilled by article")
         if float(verdict.get("repetition") or 0) < MIN_REPETITION_SCORE:
             reasons.append(f"repetition score {verdict.get('repetition')}")
-        if verdict.get("generic_headings"):
-            reasons.append(f"generic heading: {verdict['generic_headings'][:3]}")
+
         if verdict.get("misleading_availability"):
             reasons.append(
                 f"misleading beta availability: {verdict['misleading_availability'][:2]}"

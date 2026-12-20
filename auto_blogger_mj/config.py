@@ -63,9 +63,6 @@ DIRECT_TECH_RSS_FEEDS = [
     "https://www.aajtak.in/rssfeeds/?id=home",
     "https://www.abplive.com/home/feed",
     "https://www.amarujala.com/rss/breaking-news.xml",
-    "https://zeenews.india.com/hindi/rss/india.xml",
-    "https://www.jansatta.com/feed/",
-    "https://navbharattimes.indiatimes.com/rssfeedsdefault.cms",
 ]
 
 # Targeted Google News RSS feeds (Hindi India) covering all 8 high-reach Discover categories
