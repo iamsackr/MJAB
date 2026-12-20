@@ -372,14 +372,19 @@ def collect_candidates(
 
 
 _CATEGORY_KEYWORDS = {
-    "Finance": ["sona","chandi","gold","silver","petrol","diesel","upi","bank","fd","epfo","pf","da hike","8th pay","pension","rbi","share","sensex","nifty","sip","loan","सोना","चांदी","पेट्रोल","बैंक","पेंशन"],
+    "India": ["india","bharat","delhi","mumbai","up","bihar","weather","rain","imd","modi","parliament","supreme court","भारत","देश","समाचार","मौसम","बारिश"],
+    "Finance": ["petrol","diesel","upi","bank","fd","epfo","pf","da hike","8th pay","pension","rbi","share","sensex","nifty","sip","loan","tax","gst","पेट्रोल","बैंक","पेंशन","फाइनेंस"],
+    "Gold Silver": ["sona","chandi","gold","silver","24 carat","22 carat","mcx","bullion","सोना","चांदी","सोने","चांदी की दर"],
     "Sarkari Yojana": ["sarkari","yojana","kisan","pm kisan","ration","awas","ladli","ayushman","aadhaar","pan","fastag","lpg","सरकारी","योजना","किसान","राशन","आवास","आधार"],
+    "Jobs": ["naukri","bharti","vacancy","recruitment","ssc","railway","upsc","police","ibps","army","sarkari naukri","नौकरी","नौकरियां","भर्ती","वैकेंसी"],
+    "Education": ["exam","result","admit card","board","cbse","up board","bihar board","neet","jee","scholarship","admission","शिक्षा","परीक्षा","रिजल्ट","एडमिट कार्ड"],
     "Auto": ["bike","scooter","car","suv","ev","electric","mileage","tata","maruti","mahindra","honda","hero","tvs","ola","ather","बाइक","कार","स्कूटर","माइलेज"],
     "Tech": ["5g","smartphone","phone","iphone","samsung","redmi","xiaomi","realme","vivo","oneplus","jio","airtel","vi","bsnl","recharge","whatsapp","ai","flipkart","amazon","cyber","मोबाइल","स्मार्टफोन","रिचार्ज","व्हाट्सएप"],
-    "Cricket": ["cricket","ipl","wpl","match","bcci","wicket","century","virat","kohli","rohit","dhoni","bumrah","gill","क्रिकेट","मैच","कोहली","रोहित","धोनी"],
-    "Entertainment": ["bollywood","film","movie","box office","ott","netflix","prime","jiohotstar","bigg boss","south","serial","actor","actress","फिल्म","बॉक्स ऑफिस","बॉलीवुड"],
-    "Lifestyle": ["rashifal","horoscope","ekadashi","purnima","grahan","vastu","recipe","festival","health","habit","राशिफल","एकादशी","ग्रहण","वास्तु","त्योहार","सेहत"],
-    "Education": ["naukri","bharti","exam","result","admit card","board","cbse","up board","ssc","railway","upsc","police","नौकरी","भर्ती","परीक्षा","रिजल्ट","एडमिट कार्ड"],
+    "Cricket": ["cricket","ipl","wpl","match","bcci","wicket","century","virat","kohli","rohit","dhoni","bumrah","gill","sports","क्रिकेट","खेल","मैच","कोहली","रोहित","धोनी"],
+    "Entertainment": ["bollywood","film","movie","box office","ott","netflix","prime","jiohotstar","bigg boss","south","serial","actor","actress","फिल्म","बॉक्स ऑफिस","बॉलीवुड","मनोरंजन"],
+    "Lifestyle": ["fashion","travel","relationship","habit","confidence","outfit","home","decor","recipe","लाइफस्टाइल","फैशन","रेसिपी"],
+    "Health": ["health","diet","yoga","fitness","disease","diabetes","heart","weight","doctor","ayurveda","सेहत","हेल्थ","योग","डाइट","बीमारी"],
+    "Festival": ["festival","rashifal","horoscope","ekadashi","purnima","amavasya","grahan","vastu","navratri","diwali","holi","puja","muhurat","त्योहार","राशिफल","एकादशी","ग्रहण","वास्तु","मुहूर्त"],
 }
 
 
@@ -456,7 +461,7 @@ def pick_best_discover_topic(
             "announcements, or products — every post must be a completely different event):\n"
             f"{recent_lines}\n"
         )
-    prompt = f"""You are the Managing Editor for Manthan Jankari (manthanjankari.com), a Hindi Google Discover website for Indian readers, covering Finance, Sarkari Yojana, Auto, Tech, Cricket, Entertainment, Lifestyle and Education.
+    prompt = f"""You are the Managing Editor for Manthan Jankari (manthanjankari.com), a Hindi Google Discover website for Indian readers, covering India, Finance, Gold Silver, Sarkari Yojana, Jobs, Education, Auto, Tech, Cricket, Entertainment, Lifestyle, Health and Festival.
 
 Below are live trending topics right now:
 {formatted}

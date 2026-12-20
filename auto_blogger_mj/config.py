@@ -25,14 +25,19 @@ DISCOVER_IMAGE_HEIGHT = 675
 
 # Exact Blogger menu categories (every post gets "Blog" + one primary category)
 MENU_CATEGORIES = [
+    "India",
     "Finance",
+    "Gold Silver",
     "Sarkari Yojana",
+    "Jobs",
+    "Education",
     "Auto",
     "Tech",
     "Cricket",
     "Entertainment",
     "Lifestyle",
-    "Education",
+    "Health",
+    "Festival",
 ]
 
 # Niche keywords used to filter Google Trends & score news items
@@ -66,6 +71,10 @@ DIRECT_TECH_RSS_FEEDS = [
 
 # Targeted Google News RSS feeds (Hindi India) covering all 8 high-reach Discover categories
 GOOGLE_NEWS_RSS_FEEDS = [
+    "https://news.google.com/rss/search?q=India+breaking+news+OR+bharat+khabar+OR+PM+Modi+OR+weather+alert&hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=aaj+ka+sona+chandi+bhav+OR+gold+silver+rate+today+India&hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=health+tips+hindi+OR+bimari+ilaj+OR+yoga+diet+tips&hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=festival+date+muhurat+OR+ekadashi+purnima+holi+diwali+navratri+rashifal&hl=hi&gl=IN&ceid=IN:hi",
     "https://news.google.com/rss/search?q=sona+chandi+bhav+OR+EPFO+OR+DA+hike+OR+8th+pay+commission+OR+UPI+rule&hl=hi&gl=IN&ceid=IN:hi",
     "https://news.google.com/rss/search?q=PM+Kisan+OR+ladli+behna+OR+ration+card+OR+awas+yojana+OR+aadhaar+pan+rule&hl=hi&gl=IN&ceid=IN:hi",
     "https://news.google.com/rss/search?q=nayi+bike+launch+OR+electric+scooter+OR+budget+SUV+mileage+India&hl=hi&gl=IN&ceid=IN:hi",
@@ -91,14 +100,19 @@ REDDIT_JSON_FEEDS = [
 # Internal category links on manthanjankari.com for natural internal linking
 SOCIAL_KIT_TOOLS = {
     "general": [
+        ("भारत और ताज़ा समाचार", f"{SITE_URL}/search/label/India"),
         ("फाइनेंस की ताज़ा खबरें", f"{SITE_URL}/search/label/Finance"),
+        ("सोना-चांदी के ताज़ा भाव", f"{SITE_URL}/search/label/Gold%20Silver"),
         ("सरकारी योजना की जानकारी", f"{SITE_URL}/search/label/Sarkari%20Yojana"),
+        ("सरकारी नौकरियां और भर्ती", f"{SITE_URL}/search/label/Jobs"),
+        ("शिक्षा और बोर्ड रिजल्ट", f"{SITE_URL}/search/label/Education"),
         ("ऑटो और नई बाइक-कार अपडेट्स", f"{SITE_URL}/search/label/Auto"),
         ("टेक, 5G फोन और रिचार्ज प्लान", f"{SITE_URL}/search/label/Tech"),
-        ("क्रिकेट और IPL लाइव अपडेट्स", f"{SITE_URL}/search/label/Cricket"),
+        ("क्रिकेट और खेल अपडेट्स", f"{SITE_URL}/search/label/Cricket"),
         ("मनोरंजन, OTT और बॉलीवुड खबरें", f"{SITE_URL}/search/label/Entertainment"),
-        ("लाइफस्टाइल, राशिफल और धर्म", f"{SITE_URL}/search/label/Lifestyle"),
-        ("शिक्षा, रिजल्ट और सरकारी नौकरी", f"{SITE_URL}/search/label/Education"),
+        ("लाइफस्टाइल खबरें", f"{SITE_URL}/search/label/Lifestyle"),
+        ("हेल्थ और सेहत टिप्स", f"{SITE_URL}/search/label/Health"),
+        ("त्योहार, पंचांग और राशिफल", f"{SITE_URL}/search/label/Festival"),
     ],
 }
 
