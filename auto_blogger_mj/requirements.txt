@@ -5,3 +5,4 @@ googlenewsdecoder
 huggingface_hub
 requests-oauthlib
 playwright
+google-auth

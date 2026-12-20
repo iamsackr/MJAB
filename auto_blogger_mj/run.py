@@ -12,6 +12,7 @@ from .blogger_client import get_access_token, get_recent_post_titles, publish_po
 from .config import DISCOVER_IMAGE_HEIGHT, DISCOVER_IMAGE_WIDTH, MENU_CATEGORIES
 from .image_gen import build_public_image_url, generate_discover_image, slugify
 from .gemini_client import LLMProvidersExhausted, providers_degraded
+from .fcm_push import send_fcm_push
 from .indexer import submit_for_indexing
 from .quality_gate import evaluate as evaluate_quality
 from .social_embeds import inject_embeds_into_html
@@ -251,6 +252,7 @@ def _finalize_and_publish(
     _PUBLISHED_THIS_RUN = True
     post_url = result.get("url", "")
     submit_for_indexing(post_url)
+    send_fcm_push(title=title, post_url=post_url, image_url=public_img_url, body=chosen_article.get('meta_description', ''))
 
     today_prefix = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
     today_x_count = sum(
