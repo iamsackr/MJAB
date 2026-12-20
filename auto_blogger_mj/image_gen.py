@@ -480,10 +480,9 @@ def _build_rich_visual_prompt(prompt: str, title: str, platform: str) -> str:
         names = " and ".join(b["display"] for b in brands)
         brand_line = (
             f" The scene must show the exact situation described in the title, not a random "
-            f"device or person. Include the official {names} logo clearly and recognizably "
-            f"in the thumbnail (large on a device screen, sign, or product) so the brand is "
-            f"instantly identifiable, as part of the scene rather than a watermark. "
-            f"Leave the bottom-left corner relatively clean for a logo badge."
+            f"device or person. Include the exact, accurate official {names} logo clearly and "
+            f"naturally inside the scene (large on a device screen, sign, or product) with true "
+            f"brand colors and clean geometry, as part of the scene rather than a corner badge."
         )
     if clean_prompt and len(clean_prompt) >= 60:
         base = clean_prompt
@@ -740,9 +739,6 @@ def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path
         if person_pil is not None:
             img = _compose_person_discover_1200x675(person_pil)
             img = _apply_original_editorial_edits(img, slug)
-            brands = _detect_brands(title + " " + prompt)
-            if brands:
-                img = _overlay_brand_badges(img, brands)
             if _is_meaningful_image(img):
                 img.save(out_path, format="JPEG", quality=95, subsampling=0, optimize=True)
                 print(f"[image_gen] Saved original-edited real person image for {person_name}: {out_path.name}")
@@ -794,9 +790,6 @@ def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path
     img = Image.open(io.BytesIO(img_bytes))
     img = _fit_discover_1200x675(img)
     img = _apply_original_editorial_edits(img, slug)
-    brands = _detect_brands(title + " " + prompt)
-    if brands:
-        img = _overlay_brand_badges(img, brands)
     if not _is_meaningful_image(img):
         raise RuntimeError(
             "Generated image was blank or low-detail; refusing to publish."
