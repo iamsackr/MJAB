@@ -471,34 +471,33 @@ def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageF
 
 
 def _build_rich_visual_prompt(prompt: str, title: str, platform: str) -> str:
-    """Ensure the image generator always receives a detailed, title-matched 16:9 editorial prompt."""
-    clean_prompt = re.sub(r"\s+", " ", (prompt or "")).strip()
-    clean_title = re.sub(r"\s+", " ", (title or "")).strip()
-    brands = _detect_brands(clean_title + " " + clean_prompt)
+    """Ensure the image generator always receives a clean, English-only 16:9 editorial prompt."""
+    clean_prompt = re.sub(r"[\u0900-\u097F]+", " ", (prompt or ""))
+    clean_prompt = re.sub(r"\s+", " ", clean_prompt).strip()
+    clean_title_ascii = re.sub(r"[\u0900-\u097F]+", " ", (title or ""))
+    clean_title_ascii = re.sub(r"\s+", " ", clean_title_ascii).strip()
+    brands = _detect_brands(f"{title or ''} {clean_prompt}")
     brand_line = ""
     if brands:
         names = " and ".join(b["display"] for b in brands)
         brand_line = (
-            f" The scene must show the exact situation described in the title, not a random "
+            f" The scene must show the exact situation described in the prompt, not a random "
             f"device or person. Include the exact, accurate official {names} logo clearly and "
             f"naturally inside the scene (large on a device screen, sign, or product) with true "
             f"brand colors and clean geometry, as part of the scene rather than a corner badge."
         )
-    if clean_prompt and len(clean_prompt) >= 60:
+    if clean_prompt and len(clean_prompt) >= 45:
         base = clean_prompt
-        if clean_title and clean_title.lower().split()[0] not in clean_prompt.lower():
-            base = f"Editorial visual concept for '{clean_title}': {clean_prompt}"
     else:
+        topic_hint = clean_title_ascii or "Indian breaking news editorial scene"
         base = (
-            f"Striking editorial cover scene representing '{clean_title or clean_prompt}', "
-            f"featuring a photorealistic generic Indian person with a natural real-looking face "
-            f"in a real Indian setting, warm daylight, and a bold foreground focal subject"
+            f"Striking editorial news photograph representing {topic_hint}, "
+            f"in a real Indian setting, warm daylight, and a clear foreground subject"
         )
     return (
         f"{base}{brand_line}. Shot on 50mm f/1.8 lens, shallow depth of field, crisp detail, "
-        "ultra-sharp 4K DSLR editorial news photography, crisp focus, high micro-contrast, natural skin texture, real human face, "
-        "16:9 widescreen, "
-        "strictly no readable body text, no watermarks."
+        "ultra-sharp 4K DSLR editorial news photography, crisp focus, high micro-contrast, "
+        "16:9 widescreen, strictly no readable body text, no watermarks."
     )
 
 
@@ -640,7 +639,12 @@ def _detect_real_person_candidates(text: str) -> list[str]:
     return found[:6]
 
 
-def _fetch_bing_photo(query: str, min_w: int = 450, min_h: int = 350) -> Image.Image | None:
+def _fetch_bing_photo(
+    query: str,
+    min_w: int = 450,
+    min_h: int = 350,
+    required_terms: list[str] | None = None,
+) -> Image.Image | None:
     """Fetch a clean, non-watermarked high-res photo from Bing Images."""
     headers = {"User-Agent": "ManthanJankari/1.0 (editorial news thumbnail)"}
     try:
@@ -656,12 +660,18 @@ def _fetch_bing_photo(query: str, min_w: int = 450, min_h: int = 350) -> Image.I
         if b_resp.status_code != 200:
             return None
         unescaped = _html.unescape(b_resp.text)
-        murls = re.findall(r'"murl":"(https?://[^"]+)"', unescaped)
-        bad_domains = ("shutterstock", "gettyimages", "alamy", "istockphoto", "dreamstime", "123rf", "depositphotos", "vecteezy", "pikbest")
-        for img_url in murls[:8]:
+        items = re.findall(r'"purl":"([^"]*)","murl":"(https?://[^"]+)"[^}]*"t":"([^"]*)"', unescaped)
+        if not items:
+            items = [("", u, "") for u in re.findall(r'"murl":"(https?://[^"]+)"', unescaped)]
+        bad_domains = ("shutterstock", "gettyimages", "alamy", "istockphoto", "dreamstime", "123rf", "depositphotos", "vecteezy", "pikbest", "magnific")
+        for purl, img_url, cap in items[:8]:
             low_u = img_url.lower()
             if any(b in low_u for b in bad_domains) or ".svg" in low_u:
                 continue
+            if required_terms:
+                meta_blob = f"{purl} {img_url} {cap}".lower()
+                if not any(t.lower() in meta_blob for t in required_terms if len(t) >= 3):
+                    continue
             try:
                 ir = requests.get(img_url, headers=headers, timeout=12)
                 if ir.status_code == 200 and len(ir.content) > 12000:
@@ -785,7 +795,8 @@ def _fetch_real_person_photo(person_name: str) -> Image.Image | None:
             print(f"[image_gen] Wikipedia photo lookup skipped for {person_name} ({lang}): {exc}")
 
     # 3. Web image search fallback (Bing Images) for real person photos not on Wikipedia
-    pil = _fetch_bing_photo(f"{person_name} portrait", min_w=450, min_h=350)
+    terms = [w for w in re.findall(r"[A-Za-z0-9\u0900-\u097F]{3,}", person_name or "")]
+    pil = _fetch_bing_photo(f"{person_name} portrait", min_w=450, min_h=350, required_terms=terms)
     if pil is not None:
         print(f"[image_gen] Fetched web photo for {person_name} ({pil.width}x{pil.height})")
         return pil
