@@ -567,6 +567,30 @@ _HINDI_PERSON_MAP = {
     "दिलजीत दोसांझ": "Diljit Dosanjh",
     "अरिजीत सिंह": "Arijit Singh",
     "नीरज चोपड़ा": "Neeraj Chopra",
+    "माहिरा खान": "Mahira Khan",
+    "फवाद खान": "Fawad Khan",
+    "सनम सईद": "Sanam Saeed",
+    "हनिया आमिर": "Hania Aamir",
+    "कियारा आडवाणी": "Kiara Advani",
+    "कृति सेनन": "Kriti Sanon",
+    "दिशा पाटनी": "Disha Patani",
+    "जाह्नवी कपूर": "Janhvi Kapoor",
+    "सारा अली खान": "Sara Ali Khan",
+    "तृप्ति डिमरी": "Triptii Dimri",
+    "तमन्ना भाटिया": "Tamannaah Bhatia",
+    "नोरा फतेही": "Nora Fatehi",
+    "रकुल प्रीत": "Rakul Preet Singh",
+    "मलाइका अरोड़ा": "Malaika Arora",
+    "करीना कपूर": "Kareena Kapoor",
+    "अनुष्का शर्मा": "Anushka Sharma",
+    "उर्वशी रौतेला": "Urvashi Rautela",
+    "शहनाज गिल": "Shehnaaz Gill",
+    "हिना खान": "Hina Khan",
+    "पूजा हेगड़े": "Pooja Hegde",
+    "सामंथा": "Samantha Ruth Prabhu",
+    "नयनतारा": "Nayanthara",
+    "रश्मिका": "Rashmika Mandanna",
+    "विराट": "Virat Kohli",
 }
 
 _NON_PERSON_PROPER = {
@@ -589,21 +613,47 @@ def _detect_real_person_candidates(text: str) -> list[str]:
     for hi_name, en_name in _HINDI_PERSON_MAP.items():
         if hi_name in raw and en_name not in found:
             found.append(en_name)
-    # Match 2-3 word capitalized English names (e.g. Virat Kohli, Shah Rukh Khan)
+    # Match 2-3 word capitalized English names (e.g. Mahira Khan, Virat Kohli)
     for m in re.finditer(r"\b([A-Z][a-z]{1,15}(?:\s+[A-Z][a-z]{1,15}){1,2})\b", raw):
         cand = m.group(1).strip()
         if cand.lower() in _NON_PERSON_PROPER:
             continue
         if cand not in found:
             found.append(cand)
-    return found[:4]
+    # Also extract 2-word Devanagari name pairs for dynamic Hindi Wikipedia lookup
+    hi_skip = {
+        "भारत में", "पर रोक", "ने दी", "दी प्रतिक्रिया", "के लिए", "की ओर",
+        "के बाद", "के साथ", "बड़ी खबर", "ताजा अपडेट", "नई दिल्ली", "बॉक्स ऑफिस",
+    }
+    for m in re.finditer(r"([\u0900-\u097F]{2,14}\s+[\u0900-\u097F]{2,14})", raw):
+        cand_hi = m.group(1).strip()
+        if cand_hi in hi_skip or cand_hi in _HINDI_PERSON_MAP:
+            continue
+        if cand_hi not in found:
+            found.append(cand_hi)
+    return found[:6]
 
 
 def _fetch_real_person_photo(person_name: str) -> Image.Image | None:
-    """Fetch a real photograph of a public figure from Wikipedia (enwiki -> hiwiki)."""
+    """Fetch a real photograph of a public figure from Wikipedia (enwiki -> hiwiki, with search fallback)."""
     headers = {"User-Agent": "ManthanJankari/1.0 (editorial news thumbnail)"}
-    for lang in ("en", "hi"):
+    is_hindi = bool(re.search(r"[\u0900-\u097F]", person_name or ""))
+    langs = ("hi", "en") if is_hindi else ("en", "hi")
+    for lang in langs:
         try:
+            lookup_title = person_name
+            # For Hindi phrases, resolve exact Wikipedia page title first via search
+            if is_hindi and lang == "hi":
+                sr = requests.get(
+                    f"https://{lang}.wikipedia.org/w/api.php",
+                    params={"action": "query", "list": "search", "srsearch": person_name, "srlimit": 1, "format": "json"},
+                    headers=headers,
+                    timeout=10,
+                )
+                hits = (sr.json().get("query") or {}).get("search") or []
+                if not hits:
+                    continue
+                lookup_title = hits[0].get("title") or person_name
             resp = requests.get(
                 f"https://{lang}.wikipedia.org/w/api.php",
                 params={
@@ -613,7 +663,7 @@ def _fetch_real_person_photo(person_name: str) -> Image.Image | None:
                     "pithumbsize": 1200,
                     "redirects": 1,
                     "format": "json",
-                    "titles": person_name,
+                    "titles": lookup_title,
                 },
                 headers=headers,
                 timeout=15,
@@ -626,6 +676,15 @@ def _fetch_real_person_photo(person_name: str) -> Image.Image | None:
                     continue
                 terms = page.get("terms") or {}
                 desc = " ".join(terms.get("description") or []).lower()
+                # When searching dynamically by Hindi phrase, require person-like description
+                if is_hindi and person_name not in _HINDI_PERSON_MAP:
+                    person_kws = (
+                        "actor", "actress", "singer", "cricketer", "politician", "model",
+                        "player", "journalist", "entrepreneur", "director", "musician",
+                        "अभिनेता", "अभिनेत्री", "गायक", "गायिका", "क्रिकेटर", "राजनेता", "मॉडल", "खिलाड़ी",
+                    )
+                    if not any(k in desc for k in person_kws):
+                        continue
                 # Skip clearly non-person pages (e.g. films, brands, cities)
                 if desc and any(bad in desc for bad in ("city in", "district", "film", "company", "brand", "software", "album", "song", "river")):
                     continue
@@ -711,11 +770,11 @@ def _apply_original_editorial_edits(img: Image.Image, seed_key: str) -> Image.Im
     edited = img.convert("RGB").crop((dx, dy, w - rx, h - ry))
     edited = edited.resize((DISCOVER_IMAGE_WIDTH, DISCOVER_IMAGE_HEIGHT), Image.Resampling.LANCZOS)
 
-    # 2. Subtle editorial color, contrast, brightness & crispness grading
-    edited = ImageEnhance.Contrast(edited).enhance(1.04)
-    edited = ImageEnhance.Color(edited).enhance(1.05)
-    edited = ImageEnhance.Brightness(edited).enhance(1.015)
-    edited = edited.filter(ImageFilter.UnsharpMask(radius=1.2, percent=35, threshold=3))
+    # 2. Eye-catching editorial color, contrast, brightness & crispness grading for Discover CTR
+    edited = ImageEnhance.Contrast(edited).enhance(1.07)
+    edited = ImageEnhance.Color(edited).enhance(1.12)
+    edited = ImageEnhance.Brightness(edited).enhance(1.02)
+    edited = edited.filter(ImageFilter.UnsharpMask(radius=1.3, percent=45, threshold=3))
 
     # 3. Imperceptible micro-grain overlay (~1.5% opacity) for unique pixel/perceptual signature
     grain = Image.effect_noise((DISCOVER_IMAGE_WIDTH, DISCOVER_IMAGE_HEIGHT), 4.0).convert("RGB")

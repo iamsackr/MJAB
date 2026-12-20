@@ -500,6 +500,25 @@ def _fit_metadata(article: dict) -> dict:
     return article
 
 
+def _place_summary_box_after_first_p(html_text: str) -> str:
+    """Ensure any skt-quick-takeaway box sits immediately after the first paragraph."""
+    if not html_text or "skt-quick-takeaway" not in html_text:
+        return html_text
+    box_re = re.compile(
+        r'(?is)<div[^>]*class=["\'][^"\']*skt-quick-takeaway[^"\']*["\'][^>]*>.*?</div>\s*'
+    )
+    m = box_re.search(html_text)
+    if not m:
+        return html_text
+    box_html = m.group(0).strip()
+    cleaned = (html_text[:m.start()] + html_text[m.end():]).strip()
+    p_end = re.search(r"</p>", cleaned, flags=re.IGNORECASE)
+    if p_end:
+        idx = p_end.end()
+        return (cleaned[:idx] + "\n" + box_html + "\n" + cleaned[idx:].lstrip()).strip()
+    return (box_html + "\n" + cleaned).strip()
+
+
 def _ensure_intro_paragraph(html: str, fallback_intro: str) -> str:
     """Guarantee that the article begins with a short <p> intro before the first <h2>."""
     cleaned = (html or "").lstrip()
@@ -1164,6 +1183,7 @@ def write_humanized_article(topic_plan: dict, recent_formats=None, recent_summar
         or ""
     ).strip()
     html = _ensure_intro_paragraph(html, article["search_description"])
+    html = _place_summary_box_after_first_p(html)
     article["html_body"] = html
     article["style_problems_left"] = _style_problems(html)
     article["has_source"] = True
@@ -1325,6 +1345,7 @@ Return only the revised HTML body, without markdown fences or commentary."""
             rewritten,
             article.get("search_description") or "",
         )
+        rewritten = _place_summary_box_after_first_p(rewritten)
         if thin_source:
             rewritten = re.sub(
                 r'(?is)<div[^>]*class="[^"]*skt-quick-takeaway[^"]*"[^>]*>.*?</div>\s*',

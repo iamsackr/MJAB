@@ -466,7 +466,8 @@ def pick_best_discover_topic(
 Below are live trending topics right now:
 {formatted}
 {cat_hint}{recent_block}
-Pick the ONE topic with the highest potential to get featured in Google Discover AND rank in Google Search today.
+Pick the ONE topic with the highest potential to go viral on Google Discover AND rank in Google Search today.
+Prefer high-curiosity breaking stories with named public figures/celebrities/cricketers, clear numbers/dates/money/deadlines, or strong emotional/utility hooks for Indian readers over minor routine press releases.
 
 Return valid JSON only with these exact keys:
 {{
