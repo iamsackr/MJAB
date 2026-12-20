@@ -620,17 +620,23 @@ def _detect_real_person_candidates(text: str) -> list[str]:
             continue
         if cand not in found:
             found.append(cand)
-    # Also extract 2-word Devanagari name pairs for dynamic Hindi Wikipedia lookup
+    # Also extract Hindi person names near role prefixes or "ने " action marker
     hi_skip = {
         "भारत में", "पर रोक", "ने दी", "दी प्रतिक्रिया", "के लिए", "की ओर",
         "के बाद", "के साथ", "बड़ी खबर", "ताजा अपडेट", "नई दिल्ली", "बॉक्स ऑफिस",
+        "केंद्र सरकार", "राज्य सरकार", "सुप्रीम कोर्ट", "हाई कोर्ट",
     }
-    for m in re.finditer(r"([\u0900-\u097F]{2,14}\s+[\u0900-\u097F]{2,14})", raw):
-        cand_hi = m.group(1).strip()
-        if cand_hi in hi_skip or cand_hi in _HINDI_PERSON_MAP:
-            continue
-        if cand_hi not in found:
-            found.append(cand_hi)
+    person_patterns = [
+        r"(?:अभिनेत्री|अभिनेता|एक्ट्रेस|एक्टर|सिंगर|गायिका|क्रिकेटर|कप्तान|कैप्टन|पीएम|सीएम|मंत्री|नेता|सांसद|विधायक|स्टार|खिलाड़ी|निर्माता|निर्देशक)\s+([\u0900-\u097F]{2,14}\s+[\u0900-\u097F]{2,14})",
+        r"([\u0900-\u097F]{2,14}\s+[\u0900-\u097F]{2,14})\s+(?:ने|की|का|के)\s+",
+    ]
+    for pat in person_patterns:
+        for m in re.finditer(pat, raw):
+            cand_hi = m.group(1).strip()
+            if cand_hi in hi_skip or cand_hi in _HINDI_PERSON_MAP:
+                continue
+            if cand_hi not in found:
+                found.append(cand_hi)
     return found[:6]
 
 
@@ -742,6 +748,35 @@ def _fetch_real_person_photo(person_name: str) -> Image.Image | None:
                         return pil
         except Exception as exc:
             print(f"[image_gen] Wikipedia photo lookup skipped for {person_name} ({lang}): {exc}")
+
+    # 3. Web image search fallback (Bing Images) for real person photos not on Wikipedia
+    try:
+        import html as _html
+        q = urllib.parse.quote(f"{person_name} portrait")
+        b_resp = requests.get(
+            f"https://www.bing.com/images/async?q={q}&first=1&count=12&qft=+filterui:imagesize-large",
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"},
+            timeout=12,
+        )
+        if b_resp.status_code == 200:
+            unescaped = _html.unescape(b_resp.text)
+            murls = re.findall(r'"murl":"(https?://[^"]+)"', unescaped)
+            bad_domains = ("shutterstock", "gettyimages", "alamy", "istockphoto", "dreamstime", "123rf", "depositphotos", "vecteezy", "pikbest")
+            for img_url in murls[:8]:
+                low_u = img_url.lower()
+                if any(b in low_u for b in bad_domains) or ".svg" in low_u:
+                    continue
+                try:
+                    ir = requests.get(img_url, headers=headers, timeout=12)
+                    if ir.status_code == 200 and len(ir.content) > 12000:
+                        pil = Image.open(io.BytesIO(ir.content)).convert("RGB")
+                        if pil.width >= 450 and pil.height >= 350:
+                            print(f"[image_gen] Fetched web photo for {person_name} ({pil.width}x{pil.height})")
+                            return pil
+                except Exception:
+                    continue
+    except Exception as exc:
+        print(f"[image_gen] Web image fallback skipped for {person_name}: {exc}")
     return None
 
 
