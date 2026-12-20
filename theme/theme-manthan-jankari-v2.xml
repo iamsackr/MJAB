@@ -222,14 +222,6 @@
     @media (max-width: 960px) { .mj-featured-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 600px) { .mj-featured-grid { grid-template-columns: 1fr; } }
 
-    /* Manthan Jankari Hindi News Ticker & Newsroom Polish */
-    .mj-ticker-bar { background: #1e3a8a; color: #ffffff; font-size: 0.85rem; padding: 7px 16px; display: flex; align-items: center; gap: 12px; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.12); }
-    .mj-ticker-badge { background: #dc2626; color: #ffffff; font-weight: 800; font-size: 0.72rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap; letter-spacing: 0.03em; flex-shrink: 0; }
-    .mj-ticker-track { display: flex; gap: 28px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
-    .mj-ticker-track::-webkit-scrollbar { display: none; }
-    .mj-ticker-track a { color: #e0f2fe; font-weight: 600; transition: color 0.2s; }
-    .mj-ticker-track a:hover { color: #ffffff; text-decoration: underline !important; }
-
     /* Header & Navigation */
     .navbar { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 1px 12px rgba(15, 23, 42, 0.06); position: sticky; top: 0; z-index: 1000; padding: 0 5%; border-bottom: 1px solid rgba(15, 23, 42, 0.08); }
     .nav-container { display: flex; justify-content: space-between; align-items: center; height: 80px; max-width: 1200px; margin: 0 auto; position: relative; }
@@ -1537,18 +1529,6 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
       </div>
     </div>
   </nav>
-  <b:if cond='data:view.isHomepage'>
-    <div class='mj-ticker-bar' id='mj-breaking-bar'>
-      <span class='mj-ticker-badge'>ताज़ा ख़बर</span>
-      <div class='mj-ticker-track' id='mj-ticker-track'>
-        <a href='/search/label/Finance'>सोना-चांदी व फाइनेंस अपडेट्स</a>
-        <a href='/search/label/Sarkari%20Yojana'>सरकारी योजना व किसान अपडेट्स</a>
-        <a href='/search/label/Tech'>बजट 5G फोन व रिचार्ज प्लान</a>
-        <a href='/search/label/Auto'>नई बाइक, कार व EV लॉन्च</a>
-        <a href='/search/label/Cricket'>IPL व टीम इंडिया लाइव न्यूज़</a>
-      </div>
-    </div>
-  </b:if>
 
   <b:if cond='data:view.isHomepage'>
     <section class='hero' id='home-hero' style='padding: 22px 20px 14px; text-align: left; max-width: 1200px; margin: 0 auto; background: transparent;'>
@@ -3457,11 +3437,7 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
           fetch('/feeds/posts/default?alt=json&max-results=24').then(function(r) { return r.json(); }).then(function(data) {
             var entries = (data.feed && data.feed.entry) ? data.feed.entry : [];
             homeCache['all'] = entries;
-            renderHomeLatest(entries);
-            var tk = document.getElementById('mj-ticker-track');
-            if (tk && entries.length) {
-              tk.innerHTML = entries.slice(0, 6).map(function(e) {
-                var lnk = (e.link || []).find(function(x) { return x.rel === 'alternate'; });
+            renderHomeLatest(entries););
                 var ttl = (e.title && e.title.$t) ? e.title.$t.replace(/</g, '&lt;') : '';
                 return (lnk && lnk.href && ttl) ? '<a href="' + lnk.href + '">' + ttl + '</a>' : '';
               }).filter(Boolean).join('');
