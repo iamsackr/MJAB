@@ -225,12 +225,10 @@ def evaluate(article: dict, published_titles: List[str] = None) -> dict:
     # from a 256-word source must not be forced past 350 words, because
     # that gap can only be filled with padding or invented context.
     reference_words_early = len(reference.split())
-    if 0 < reference_words_early < 400:
-        min_words = 180
-    elif 0 < reference_words_early < 700:
-        min_words = 230
+    if reference_words_early > 0:
+        min_words = max(380, min(480, int(reference_words_early * 0.65)))
     else:
-        min_words = MIN_WORDS
+        min_words = max(400, MIN_WORDS)
     if len(text.split()) < min_words:
         reasons.append("article too short")
     if not 35 <= len(article.get("title", "")) <= 78:

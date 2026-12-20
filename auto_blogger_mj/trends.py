@@ -473,6 +473,7 @@ Optimize for what actually drives high Discover CTR across Indian audiences whil
 - Entertainment & Celebrities: high-curiosity reactions, viral moments, glamour/red-carpet appearances, or major releases.
 - Lifestyle, Beauty & Health: aspirational, practical, high-interest wellness or beauty trends.
 Prefer stories with a named public figure, clear numbers/dates, or a strong curiosity hook over dry routine press releases.
+STRICTLY AVOID minor local petty crime, obscure district-level incidents, or low-impact filler stories—pick only the biggest, most widely relevant story of the day in the target category.
 
 Return valid JSON only with these exact keys:
 {{
