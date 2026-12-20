@@ -640,6 +640,41 @@ def _detect_real_person_candidates(text: str) -> list[str]:
     return found[:6]
 
 
+def _fetch_bing_photo(query: str, min_w: int = 450, min_h: int = 350) -> Image.Image | None:
+    """Fetch a clean, non-watermarked high-res photo from Bing Images."""
+    headers = {"User-Agent": "ManthanJankari/1.0 (editorial news thumbnail)"}
+    try:
+        import html as _html
+        q = urllib.parse.quote((query or "").strip())
+        if not q:
+            return None
+        b_resp = requests.get(
+            f"https://www.bing.com/images/async?q={q}&first=1&count=12&qft=+filterui:imagesize-large",
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"},
+            timeout=12,
+        )
+        if b_resp.status_code != 200:
+            return None
+        unescaped = _html.unescape(b_resp.text)
+        murls = re.findall(r'"murl":"(https?://[^"]+)"', unescaped)
+        bad_domains = ("shutterstock", "gettyimages", "alamy", "istockphoto", "dreamstime", "123rf", "depositphotos", "vecteezy", "pikbest")
+        for img_url in murls[:8]:
+            low_u = img_url.lower()
+            if any(b in low_u for b in bad_domains) or ".svg" in low_u:
+                continue
+            try:
+                ir = requests.get(img_url, headers=headers, timeout=12)
+                if ir.status_code == 200 and len(ir.content) > 12000:
+                    pil = Image.open(io.BytesIO(ir.content)).convert("RGB")
+                    if pil.width >= min_w and pil.height >= min_h:
+                        return pil
+            except Exception:
+                continue
+    except Exception as exc:
+        print(f"[image_gen] Web image lookup skipped for '{query[:40]}': {exc}")
+    return None
+
+
 def _fetch_real_person_photo(person_name: str) -> Image.Image | None:
     """Fetch a high-res, eye-catching photo of a public figure (Wikimedia Commons red-carpet/portrait -> Wikipedia)."""
     headers = {"User-Agent": "ManthanJankari/1.0 (editorial news thumbnail)"}
@@ -750,43 +785,20 @@ def _fetch_real_person_photo(person_name: str) -> Image.Image | None:
             print(f"[image_gen] Wikipedia photo lookup skipped for {person_name} ({lang}): {exc}")
 
     # 3. Web image search fallback (Bing Images) for real person photos not on Wikipedia
-    try:
-        import html as _html
-        q = urllib.parse.quote(f"{person_name} portrait")
-        b_resp = requests.get(
-            f"https://www.bing.com/images/async?q={q}&first=1&count=12&qft=+filterui:imagesize-large",
-            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"},
-            timeout=12,
-        )
-        if b_resp.status_code == 200:
-            unescaped = _html.unescape(b_resp.text)
-            murls = re.findall(r'"murl":"(https?://[^"]+)"', unescaped)
-            bad_domains = ("shutterstock", "gettyimages", "alamy", "istockphoto", "dreamstime", "123rf", "depositphotos", "vecteezy", "pikbest")
-            for img_url in murls[:8]:
-                low_u = img_url.lower()
-                if any(b in low_u for b in bad_domains) or ".svg" in low_u:
-                    continue
-                try:
-                    ir = requests.get(img_url, headers=headers, timeout=12)
-                    if ir.status_code == 200 and len(ir.content) > 12000:
-                        pil = Image.open(io.BytesIO(ir.content)).convert("RGB")
-                        if pil.width >= 450 and pil.height >= 350:
-                            print(f"[image_gen] Fetched web photo for {person_name} ({pil.width}x{pil.height})")
-                            return pil
-                except Exception:
-                    continue
-    except Exception as exc:
-        print(f"[image_gen] Web image fallback skipped for {person_name}: {exc}")
+    pil = _fetch_bing_photo(f"{person_name} portrait", min_w=450, min_h=350)
+    if pil is not None:
+        print(f"[image_gen] Fetched web photo for {person_name} ({pil.width}x{pil.height})")
+        return pil
     return None
 
 
-def _compose_person_discover_1200x675(person_img: Image.Image) -> Image.Image:
-    """Frame a real person photo into a crisp 1200x675 (16:9) Discover thumbnail without cutting heads."""
+def _compose_person_discover_1200x675(person_img: Image.Image, bg_scene: Image.Image | None = None) -> Image.Image:
+    """Blend a real person photo with the story scene into a crisp 1200x675 (16:9) Discover thumbnail."""
     w, h = person_img.size
     target_w, target_h = DISCOVER_IMAGE_WIDTH, DISCOVER_IMAGE_HEIGHT
 
-    # High-res landscape photo: upper-center crop so head/face is preserved
-    if w >= 750 and (w / max(1, h)) >= 1.18:
+    # High-res landscape photo when no separate scene blend is needed: upper-center crop
+    if bg_scene is None and w >= 750 and (w / max(1, h)) >= 1.18:
         target_ratio = target_w / target_h
         cur_ratio = w / max(1, h)
         if cur_ratio > target_ratio:
@@ -799,37 +811,49 @@ def _compose_person_discover_1200x675(person_img: Image.Image) -> Image.Image:
             cropped = person_img.crop((0, top, w, top + new_h))
         return cropped.resize((target_w, target_h), Image.Resampling.LANCZOS)
 
-    # Portrait or square photo: rich blurred studio backdrop + sharp centered portrait
-    bg = _fit_discover_1200x675(person_img).filter(ImageFilter.GaussianBlur(radius=28))
-    bg = ImageEnhance.Brightness(bg).enhance(0.55)
-    bg = ImageEnhance.Color(bg).enhance(1.15)
+    # Use story scene (e.g. temple/stadium/venue) as recognizable backdrop when available
+    if bg_scene is not None:
+        bg = _fit_discover_1200x675(bg_scene).filter(ImageFilter.GaussianBlur(radius=3.5))
+        bg = ImageEnhance.Brightness(bg).enhance(0.84)
+        bg = ImageEnhance.Color(bg).enhance(1.12)
+        grad = Image.new("RGBA", (target_w, target_h), (10, 18, 36, 45))
+        bg_rgba = Image.alpha_composite(bg.convert("RGBA"), grad)
+    else:
+        bg = _fit_discover_1200x675(person_img).filter(ImageFilter.GaussianBlur(radius=28))
+        bg = ImageEnhance.Brightness(bg).enhance(0.55)
+        bg = ImageEnhance.Color(bg).enhance(1.15)
+        grad = Image.new("RGBA", (target_w, target_h), (10, 22, 48, 70))
+        bg_rgba = Image.alpha_composite(bg.convert("RGBA"), grad)
 
-    # Subtle dark editorial gradient overlay for depth
-    grad = Image.new("RGBA", (target_w, target_h), (10, 22, 48, 70))
-    bg_rgba = Image.alpha_composite(bg.convert("RGBA"), grad)
-
-    # Scale portrait cleanly to fit height
-    fg_h = target_h - 24
+    # Scale portrait cleanly to fit height (placed on left-third when blending with a scene, else centered)
+    fg_h = target_h - 44 if bg_scene is not None else target_h - 24
     fg_w = max(1, int(w * (fg_h / max(1, h))))
-    if fg_w > int(target_w * 0.72):
-        fg_w = int(target_w * 0.72)
+    max_fg_w = int(target_w * (0.48 if bg_scene is not None else 0.72))
+    if fg_w > max_fg_w:
+        fg_w = max_fg_w
         fg_h = max(1, int(h * (fg_w / max(1, w))))
     fg = person_img.resize((fg_w, fg_h), Image.Resampling.LANCZOS).convert("RGBA")
 
-    # Rounded corners + soft drop shadow
+    # Rounded corners + clean white editorial border + soft drop shadow
     radius = 22
     mask = Image.new("L", (fg_w, fg_h), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, fg_w, fg_h], radius=radius, fill=255)
 
-    x = (target_w - fg_w) // 2
+    x = 34 if bg_scene is not None else (target_w - fg_w) // 2
     y = (target_h - fg_h) // 2
 
     shadow = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).rounded_rectangle(
-        [x + 6, y + 10, x + fg_w + 6, y + fg_h + 10], radius=radius, fill=(0, 0, 0, 125)
+        [x + 6, y + 10, x + fg_w + 6, y + fg_h + 10], radius=radius, fill=(0, 0, 0, 145)
     )
     shadow = shadow.filter(ImageFilter.GaussianBlur(radius=14))
     bg_rgba = Image.alpha_composite(bg_rgba, shadow)
+    if bg_scene is not None:
+        border = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
+        ImageDraw.Draw(border).rounded_rectangle(
+            [x - 3, y - 3, x + fg_w + 3, y + fg_h + 3], radius=radius + 2, fill=(255, 255, 255, 230)
+        )
+        bg_rgba = Image.alpha_composite(bg_rgba, border)
     bg_rgba.paste(fg, (x, y), mask)
     return bg_rgba.convert("RGB")
 
@@ -868,16 +892,29 @@ def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{slug}.jpg"
 
-    # Tier 0: Real person photo when story is about a real celebrity/cricketer/politician
+    # Tier 0: Exact-moment photo OR person + scene blend when a person is named
     person_candidates = _detect_real_person_candidates(f"{title} {prompt}")
-    for person_name in person_candidates:
-        person_pil = _fetch_real_person_photo(person_name)
-        if person_pil is not None:
-            img = _compose_person_discover_1200x675(person_pil)
+    if person_candidates and title:
+        moment_pil = _fetch_bing_photo(title, min_w=650, min_h=360)
+        if moment_pil is not None:
+            img = _compose_person_discover_1200x675(moment_pil)
             img = _apply_original_editorial_edits(img, slug)
             if _is_meaningful_image(img):
                 img.save(out_path, format="JPEG", quality=95, subsampling=0, optimize=True)
-                print(f"[image_gen] Saved original-edited real person image for {person_name}: {out_path.name}")
+                print(f"[image_gen] Saved original-edited exact-moment photo: {out_path.name}")
+                return out_path
+
+    for person_name in person_candidates:
+        person_pil = _fetch_real_person_photo(person_name)
+        if person_pil is not None:
+            scene_query = re.sub(re.escape(person_name), "", title or prompt, flags=re.I).strip() or (title or prompt)
+            scene_pil = _fetch_bing_photo(scene_query, min_w=600, min_h=350)
+            img = _compose_person_discover_1200x675(person_pil, bg_scene=scene_pil)
+            img = _apply_original_editorial_edits(img, slug)
+            if _is_meaningful_image(img):
+                img.save(out_path, format="JPEG", quality=95, subsampling=0, optimize=True)
+                mode = "person+scene blend" if scene_pil is not None else "real person"
+                print(f"[image_gen] Saved original-edited {mode} image for {person_name}: {out_path.name}")
                 return out_path
 
     img_bytes = None
