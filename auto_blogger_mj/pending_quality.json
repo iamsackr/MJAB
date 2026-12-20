@@ -47,11 +47,11 @@
       "editorial_review_required": true
     },
     "reasons": [
-      "unsupported claims: [\"The article identifies Samrat Chaudhary as 'Deputy Chief Minister' (\u0909\u092a\u092e\u0941\u0916\u094d\u092f\u092e\u0902\u0924\u094d\u0930\u0940), whereas the reference identifies him as 'Chief Minister' (\u092e\u0941\u0916\u094d\u092f\u092e\u0902\u0924\u094d\u0930\u0940).\"]",
-      "originality score 5"
+      "unsupported claims: ['Samrat Choudhary as Deputy Chief Minister / \u0909\u092a\u092e\u0941\u0916\u094d\u092f\u092e\u0902\u0924\u094d\u0930\u0940 (the reference states he talked to Chief Minister / \u092e\u0941\u0916\u094d\u092f\u092e\u0902\u0924\u094d\u0930\u0940 Samrat Choudhary)']"
     ],
-    "attempts": 0,
-    "saved_at": "2026-12-20T13:56:09.085493+00:00"
+    "attempts": 1,
+    "saved_at": "2026-12-20T13:56:09.085493+00:00",
+    "next_retry_at": "2026-12-20T17:04:38.878413+00:00"
   },
   {
     "plan": {
