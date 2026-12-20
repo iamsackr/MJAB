@@ -3,7 +3,7 @@
 // 1) www.manthanjankari.com/firebase-messaging-sw.js
 // 2) www.manthanjankari.com/<YOUR_INDEXNOW_KEY>.txt  (optional)
 
-const INDEXNOW_KEY = ""; // Paste your 32-char IndexNow key here if using IndexNow
+const INDEXNOW_KEY = "e4b7d9c2a1f84e6093c5d8b2f7a1c408";
 
 const SW_JS = `importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js');
