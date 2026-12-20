@@ -1098,7 +1098,7 @@
     .nav-menu { gap: 18px !important; }
     .nav-links { gap: 20px !important; }
     .nav-links > a, .dropbtn { white-space: nowrap !important; }
-    @media (max-width: 1220px) { .skt-nav-google-btn { display: none !important; } }
+    @media (max-width: 1120px) { .skt-nav-google-btn span { display: none !important; } .skt-nav-google-btn { padding: 7px 10px !important; } }
     @media (min-width: 901px) {
       .footer-grid { grid-template-columns: 1.45fr 1fr 1fr 1fr 1fr !important; }
       .footer-col { min-width: 0; }
@@ -1294,8 +1294,8 @@
       .nav-links { gap: 16px !important; }
       .nav-brand { font-size: 22px !important; }
     }
-    @media (max-width: 1500px) {
-      .skt-nav-google-btn { display: none !important; }
+    @media (max-width: 1360px) {
+      .skt-nav-google-btn { padding: 6px 10px !important; font-size: 0.78rem !important; }
     }
     @media (max-width: 1350px) {
       .nav-container { gap: 16px !important; }
@@ -2161,10 +2161,10 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
       <b:widget-settings>
         <b:widget-setting name='content'><![CDATA[<div class='footer-grid'>
       <div class='footer-col'>
-        <div class='nav-brand' style='margin-bottom: 16px; color: var(--text-main); font-size: 20px; font-weight: 800;'>
+        <div class='nav-brand' style='margin-bottom: 14px; color: var(--text-main); font-size: 20px; font-weight: 800;'>
           Manthan Jankari
         </div>
-        <p>मंथन जानकारी (Manthan Jankari) भारत का भरोसेमंद हिंदी न्यूज़ पोर्टल है, जहाँ आपको फाइनेंस, सरकारी योजना, ऑटो, टेक, क्रिकेट, मनोरंजन और शिक्षा की सबसे तेज़ खबरें मिलती हैं।</p>
+        <p>Manthan Jankari is an independent Indian Hindi news portal delivering fast, verified updates across Finance, Sarkari Yojana, Auto, Tech, Cricket, Entertainment, Lifestyle, and Education.</p>
         <div class='skt-footer-socials' style='display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;'>
           <a aria-label='Telegram' href='https://t.me/ManthanJankari' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#229ED9;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-telegram'></i></a>
           <a aria-label='WhatsApp Channel' href='https://whatsapp.com/channel/0029Vb6tzWp8F2pGA1Z9Ra3N' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#25D366;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-whatsapp'></i></a>
@@ -2177,36 +2177,43 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
       <div class='footer-col'>
         <h4>Categories</h4>
         <ul class='footer-links'>
-          <li><a href='https://www.manthanjankari.com/search/label/Finance?max-results=12'>फाइनेंस (Finance)</a></li>
-          <li><a href='https://www.manthanjankari.com/search/label/Sarkari%20Yojana?max-results=12'>सरकारी योजना</a></li>
-          <li><a href='https://www.manthanjankari.com/search/label/Auto?max-results=12'>ऑटो (Auto &amp; EV)</a></li>
-          <li><a href='https://www.manthanjankari.com/search/label/Tech?max-results=12'>टेक व मोबाइल</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Finance?max-results=12'>Finance</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Sarkari%20Yojana?max-results=12'>Sarkari Yojana</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Auto?max-results=12'>Auto &amp; EV</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Tech?max-results=12'>Tech &amp; Mobiles</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Cricket?max-results=12'>Cricket</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Entertainment?max-results=12'>Entertainment</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Lifestyle?max-results=12'>Lifestyle</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Education?max-results=12'>Education &amp; Jobs</a></li>
         </ul>
       </div>
       <div class='footer-col'>
-        <h4>More News</h4>
-        <ul class='footer-links'>
-          <li><a href='https://www.manthanjankari.com/search/label/Cricket?max-results=12'>क्रिकेट व खेल</a></li>
-          <li><a href='https://www.manthanjankari.com/search/label/Entertainment?max-results=12'>मनोरंजन व OTT</a></li>
-          <li><a href='https://www.manthanjankari.com/search/label/Lifestyle?max-results=12'>लाइफस्टाइल व राशिफल</a></li>
-          <li><a href='https://www.manthanjankari.com/search/label/Education?max-results=12'>शिक्षा व नौकरी</a></li>
-        </ul>
-      </div>
-      <div class='footer-col'>
-        <h4>Explore</h4>
+        <h4>About &amp; Contact</h4>
         <ul class='footer-links'>
           <li><a href='https://www.manthanjankari.com/'>Home</a></li>
           <li><a href='https://www.manthanjankari.com/p/about-us.html'>About Us</a></li>
-          <li><a href='https://www.manthanjankari.com/p/about-author.html'>About Author</a></li>
+          <li><a href='https://www.manthanjankari.com/p/about-author.html'>Authors &amp; Team</a></li>
           <li><a href='https://www.manthanjankari.com/p/contact-us.html'>Contact Us</a></li>
           <li><a href='https://www.manthanjankari.com/p/advertise.html'>Advertise</a></li>
+          <li><a href='https://www.manthanjankari.com/p/ownership-and-funding.html'>Ownership &amp; Funding</a></li>
+        </ul>
+      </div>
+      <div class='footer-col'>
+        <h4>Editorial Trust</h4>
+        <ul class='footer-links'>
+          <li><a href='https://www.manthanjankari.com/p/fact-checking-policy.html'>Fact-Checking Policy</a></li>
+          <li><a href='https://www.manthanjankari.com/p/correction-policy.html'>Correction Policy</a></li>
+          <li><a href='https://www.manthanjankari.com/p/dnpa-code-of-ethics.html'>DNPA Code of Ethics</a></li>
+          <li><a href='https://www.manthanjankari.com/p/complaint-redressal.html'>Complaint Redressal</a></li>
         </ul>
       </div>
       <div class='footer-col'>
         <h4>Legal</h4>
         <ul class='footer-links'>
           <li><a href='https://www.manthanjankari.com/p/privacy-policy.html'>Privacy Policy</a></li>
-          <li><a href='https://www.manthanjankari.com/p/terms-of-service.html'>Terms of Service</a></li>
+          <li><a href='https://www.manthanjankari.com/p/cookie-policy.html'>Cookie Policy</a></li>
+          <li><a href='https://www.manthanjankari.com/p/disclaimer.html'>Disclaimer</a></li>
+          <li><a href='https://www.manthanjankari.com/p/terms-of-service.html'>Terms of Use</a></li>
           <li><a href='https://www.manthanjankari.com/sitemap.xml'>Sitemap</a></li>
         </ul>
       </div>
