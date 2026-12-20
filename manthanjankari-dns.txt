@@ -1,0 +1,7 @@
+$ORIGIN manthanjankari.com.
+@	300	IN	A	216.239.32.21
+@	300	IN	A	216.239.34.21
+@	300	IN	A	216.239.36.21
+@	300	IN	A	216.239.38.21
+www	300	IN	CNAME	ghs.google.com.
+en	300	IN	CNAME	ghs.google.com.
