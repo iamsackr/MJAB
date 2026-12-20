@@ -1475,10 +1475,9 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
                 <a class='single-menu-link' href='https://www.manthanjankari.com/search/label/Lifestyle?max-results=12' onclick='closeMobileMenu()'><i class='fa-solid fa-heart' style='color:#2563eb;'></i> लाइफस्टाइल व राशिफल</a>
                 <a class='single-menu-link' href='https://www.manthanjankari.com/search/label/Education?max-results=12' onclick='closeMobileMenu()'><i class='fa-solid fa-graduation-cap' style='color:#1d4ed8;'></i> शिक्षा व नौकरी</a>
                 <a class='single-menu-link' href='https://www.manthanjankari.com/search?max-results=12' onclick='closeMobileMenu()'><i class='fa-solid fa-newspaper' style='color:#2563eb;'></i> सभी ताज़ा ख़बरें</a>
-                <div class='nav-section-title' style='margin-top:8px;'>क्रिएटर टूल्स</div>
-                <a class='single-menu-link' href='https://www.manthanjankari.com/p/youtube-tools.html' onclick='closeMobileMenu()'><i class='fa-brands fa-youtube' style='color:#ff0033;'></i> YouTube टूल्स</a>
-                <a class='single-menu-link' href='https://www.manthanjankari.com/p/instagram-tools.html' onclick='closeMobileMenu()'><i class='fa-brands fa-instagram' style='color:#e1306c;'></i> Instagram टूल्स</a>
-                <a class='single-menu-link' href='https://www.manthanjankari.com/p/creator-tools.html' onclick='closeMobileMenu()'><i class='fa-solid fa-wand-magic-sparkles' style='color:#2563eb;'></i> Creator Utilities</a>
+                <div class='nav-section-title' style='margin-top:8px;'>हमारे बारे में</div>
+                <a class='single-menu-link' href='https://www.manthanjankari.com/p/about-us.html' onclick='closeMobileMenu()'><i class='fa-solid fa-circle-info' style='color:#2563eb;'></i> हमारे बारे में</a>
+                <a class='single-menu-link' href='https://www.manthanjankari.com/p/contact-us.html' onclick='closeMobileMenu()'><i class='fa-solid fa-envelope' style='color:#1d4ed8;'></i> संपर्क करें</a>
               </div>
             </div>
           </div>
@@ -1500,58 +1499,21 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
         </div>
 
         <button class='skt-saved-nav-btn' onclick='if(window.sktOpenSaved) window.sktOpenSaved();' type='button'><i class='fa-regular fa-bookmark'/> <span class='skt-saved-label'>Saved</span> <span class='skt-saved-count'/></button>
-        <div class='lang-wrapper' id='lang-wrapper'>
-          <button class='lang-btn notranslate' onclick='toggleLangMenu(event)'>
-            <i class='fa-solid fa-globe'/> <span id='current-lang'>English</span> <i class='fa-solid fa-chevron-down'/>
-          </button>
-          <ul class='lang-dropdown notranslate' id='lang-dropdown'>
-            <li class='active' onclick='changeLang(&quot;en&quot;, &quot;English&quot;)'>English</li>
-            <li onclick='changeLang(&quot;fr&quot;, &quot;Français&quot;)'>Français</li>
-            <li onclick='changeLang(&quot;de&quot;, &quot;Deutsch&quot;)'>Deutsch</li>
-            <li onclick='changeLang(&quot;es&quot;, &quot;Español&quot;)'>Español</li>
-            <li onclick='changeLang(&quot;hi&quot;, &quot;हिन्दी&quot;)'>ह&#2367;न&#2381;द&#2368;</li>
-            <li onclick='changeLang(&quot;bn&quot;, &quot;বাংলা&quot;)'>ব&#2494;&#2434;ল&#2494;</li>
-            <li onclick='changeLang(&quot;ur&quot;, &quot;اردو&quot;)'>اردو</li>
-            <li onclick='changeLang(&quot;mr&quot;, &quot;मराठी&quot;)'>मर&#2366;ठ&#2368;</li>
-            <li onclick='changeLang(&quot;ta&quot;, &quot;தமிழ்&quot;)'>தம&#3007;ழ&#3021;</li>
-            <li onclick='changeLang(&quot;te&quot;, &quot;తెలుగు&quot;)'>త&#3142;ల&#3137;గ&#3137;</li>
-            <li onclick='changeLang(&quot;gu&quot;, &quot;ગુજરાતી&quot;)'>ગ&#2753;જર&#2750;ત&#2752;</li>
-            <li onclick='changeLang(&quot;pa&quot;, &quot;ਪੰਜਾਬੀ&quot;)'>ਪ&#2672;ਜ&#2622;ਬ&#2624;</li>
-            <li onclick='changeLang(&quot;ml&quot;, &quot;മലയാളം&quot;)'>മലയ&#3390;ള&#3330;</li>
-            <li onclick='changeLang(&quot;kn&quot;, &quot;ಕನ್ನಡ&quot;)'>ಕನ&#3277;ನಡ</li>
-            <li onclick='changeLang(&quot;pt&quot;, &quot;Português&quot;)'>Português</li>
-            <li onclick='changeLang(&quot;it&quot;, &quot;Italiano&quot;)'>Italiano</li>
-            <li onclick='changeLang(&quot;nl&quot;, &quot;Nederlands&quot;)'>Nederlands</li>
-            <li onclick='changeLang(&quot;ru&quot;, &quot;Русский&quot;)'>Русский</li>
-            <li onclick='changeLang(&quot;ar&quot;, &quot;العربية&quot;)'>العربية</li>
-            <li onclick='changeLang(&quot;id&quot;, &quot;Bahasa Indonesia&quot;)'>Bahasa Indonesia</li>
-            <li onclick='changeLang(&quot;ms&quot;, &quot;Bahasa Melayu&quot;)'>Bahasa Melayu</li>
-            <li onclick='changeLang(&quot;tr&quot;, &quot;Türkçe&quot;)'>Türkçe</li>
-            <li onclick='changeLang(&quot;vi&quot;, &quot;Tiếng Việt&quot;)'>Tiếng Việt</li>
-            <li onclick='changeLang(&quot;th&quot;, &quot;ไทย&quot;)'>ไทย</li>
-            <li onclick='changeLang(&quot;ja&quot;, &quot;日本語&quot;)'>日本語</li>
-            <li onclick='changeLang(&quot;ko&quot;, &quot;한국어&quot;)'>한국어</li>
-            <li onclick='changeLang(&quot;zh-CN&quot;, &quot;中文&quot;)'>中文</li>
-          </ul>
-        </div>
         <div class='skt-drawer-footer' style='display:none;'>
           <div class='skt-drawer-follow-lbl'>Follow Us</div>
           <div class='skt-drawer-socials'>
-            <a aria-label='Instagram' class='skt-social-round' href='https://www.instagram.com/social.kit.tools/' rel='noopener noreferrer' style='color:#e1306c;' target='_blank'><i class='fa-brands fa-instagram'/></a>
-            <a aria-label='Facebook' class='skt-social-round' href='https://www.facebook.com/socialkittoolscom/' rel='noopener noreferrer' style='color:#1877f2;' target='_blank'><i class='fa-brands fa-facebook-f'/></a>
-            <a aria-label='X Twitter' class='skt-social-round' href='https://x.com/SocialKitTools' rel='noopener noreferrer' style='color:#0f172a;' target='_blank'><i class='fa-brands fa-x-twitter'/></a>
-            <a aria-label='YouTube' class='skt-social-round' href='https://www.youtube.com/@SocialKitTools' rel='noopener noreferrer' style='color:#ff0000;' target='_blank'><i class='fa-brands fa-youtube'/></a>
-            <a aria-label='Telegram' class='skt-social-round' href='https://t.me/SocialKitTools' rel='noopener noreferrer' style='color:#229ED9;' target='_blank'><i class='fa-brands fa-telegram'/></a>
-            <a aria-label='WhatsApp Channel' class='skt-social-round' href='https://whatsapp.com/channel/0029VbEGXUU6WaKu9WYsLp2S' rel='noopener noreferrer' style='color:#25D366;' target='_blank'><i class='fa-brands fa-whatsapp'/></a>
-            <a aria-label='Reddit' class='skt-social-round' href='https://www.reddit.com/user/socialkittools/' rel='noopener noreferrer' style='color:#ff4500;' target='_blank'><i class='fa-brands fa-reddit'/></a>
-            <a aria-label='Tumblr' class='skt-social-round' href='https://socialkittools.tumblr.com/' rel='noopener noreferrer' style='color:#35465c;' target='_blank'><i class='fa-brands fa-tumblr'/></a>
-            <a aria-label='Threads' class='skt-social-round' href='https://www.threads.net/@social.kit.tools' rel='noopener noreferrer' style='color:#0f172a;' target='_blank'><i class='fa-brands fa-threads'/></a>
+            <a aria-label='Instagram' class='skt-social-round' href='https://www.instagram.com/manthan.jankari' rel='noopener noreferrer' style='color:#e1306c;' target='_blank'><i class='fa-brands fa-instagram'/></a>
+            <a aria-label='Facebook' class='skt-social-round' href='https://facebook.com/mathan.jankari' rel='noopener noreferrer' style='color:#1877f2;' target='_blank'><i class='fa-brands fa-facebook-f'/></a>
+            <a aria-label='X Twitter' class='skt-social-round' href='https://x.com/manthanjankari' rel='noopener noreferrer' style='color:#0f172a;' target='_blank'><i class='fa-brands fa-x-twitter'/></a>
+            <a aria-label='YouTube' class='skt-social-round' href='https://youtube.com/@manthanjankari' rel='noopener noreferrer' style='color:#ff0000;' target='_blank'><i class='fa-brands fa-youtube'/></a>
+            <a aria-label='Telegram' class='skt-social-round' href='https://t.me/ManthanJankari' rel='noopener noreferrer' style='color:#229ED9;' target='_blank'><i class='fa-brands fa-telegram'/></a>
+            <a aria-label='WhatsApp Channel' class='skt-social-round' href='https://whatsapp.com/channel/0029Vb6tzWp8F2pGA1Z9Ra3N' rel='noopener noreferrer' style='color:#25D366;' target='_blank'><i class='fa-brands fa-whatsapp'/></a>
           </div>
           <div class='skt-drawer-trust'>
-            <a href='https://www.manthanjankari.com/p/about-us.html' onclick='closeMobileMenu()'>Editorial Team</a>
-            <a href='https://www.manthanjankari.com/p/privacy.html' onclick='closeMobileMenu()'>Privacy</a>
-            <a href='https://www.manthanjankari.com/p/terms.html' onclick='closeMobileMenu()'>Terms</a>
-            <a href='https://www.manthanjankari.com/p/sitemap.html' onclick='closeMobileMenu()'>Sitemap</a>
+            <a href='https://www.manthanjankari.com/p/about-us.html' onclick='closeMobileMenu()'>About Us</a>
+            <a href='https://www.manthanjankari.com/p/about-author.html' onclick='closeMobileMenu()'>Author</a>
+            <a href='https://www.manthanjankari.com/p/contact-us.html' onclick='closeMobileMenu()'>Contact</a>
+            <a href='https://www.manthanjankari.com/p/privacy-policy.html' onclick='closeMobileMenu()'>Privacy</a>
           </div>
           <div class='skt-drawer-copy'>&#169; 2026 Manthan Jankari</div>
         </div>
@@ -1576,178 +1538,11 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
       <h1 id='dynamic-title' style='font-size: 1.55rem; justify-content: flex-start; margin-bottom: 4px; color: #1e3a8a;'>मंथन जानकारी &#8212; ताज़ा हिंदी ख़बरें</h1>
       <p id='dynamic-desc' style='font-size: 0.92rem; margin: 0; color: var(--text-muted);'>फाइनेंस, सरकारी योजना, ऑटो, टेक, क्रिकेट, मनोरंजन और शिक्षा की सबसे तेज़ व भरोसेमंद अपडेट्स।</p>
     </section>
-  <b:elseif cond='data:view.isPage'/>
-    <section class='hero' id='tool-hero'>
-      <h1 id='dynamic-title'><data:blog.pageName/></h1>
-      <p id='dynamic-desc'>Fast, free, and 100% client-side creator utility on Manthan Jankari.</p>
-    </section>
   <b:else/>
     <section class='hero' id='tool-hero' style='display:none;'>
       <h1 id='dynamic-title'/>
       <p id='dynamic-desc'/>
     </section>
-  </b:if>
-
-  
-
-  <div class='downloader-wrap' id='downloader-ui'>
-    <div id='skt-tool-workspace'/>
-    <div id='result-container'/>
-  </div>
-  
-  <div class='tools-page-ads-wrapper' id='tools-page-ads-wrap'>
-    <p class='ad-slot-label' style='font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); text-align: center; margin: 0 0 6px 0; font-weight: 600;'>Advertisement</p>
-    <b:section class='ad-slot-section' id='ad-slot-above-related-tools' maxwidgets='4' name='Ads Above Related Tools (4 Rows)' showaddelement='yes'>
-      <b:widget id='HTML101' locked='false' title='Above Related Tools - Ad Row 1 (4:1)' type='HTML' version='2' visible='false'>
-        <b:widget-settings>
-          <b:widget-setting name='content'><![CDATA[<script async="async" data-cfasync="false" src="https://bancadeltempoidea.org/21/562052ccc80f38d1b9eae8e7e51bde17"></script>
-<div id="container-562052ccc80f38d1b9eae8e7e51bde17"></div>]]></b:widget-setting>
-        </b:widget-settings>
-        <b:includable id='main'><data:content/></b:includable>
-      </b:widget>
-      <b:widget id='HTML102' locked='false' title='Above Related Tools - Ad Row 2 (4:1)' type='HTML' version='2' visible='false'>
-        <b:widget-settings>
-          <b:widget-setting name='content'><![CDATA[<script async="async" data-cfasync="false" src="https://bicea.org/21/a36ad069dec14fdbea688afb95f71fdb"></script>
-<div id="container-a36ad069dec14fdbea688afb95f71fdb"></div>]]></b:widget-setting>
-        </b:widget-settings>
-        <b:includable id='main'><data:content/></b:includable>
-      </b:widget>
-      <b:widget id='HTML103' locked='false' title='Above Related Tools - Ad Row 3 (4:1)' type='HTML' version='2' visible='false'>
-        <b:widget-settings>
-          <b:widget-setting name='content'><![CDATA[<script async="async" data-cfasync="false" src="https://bancadeltempoidea.org/21/22d21901dfcc7e04d083242d2c8eb73e"></script>
-<div id="container-22d21901dfcc7e04d083242d2c8eb73e"></div>]]></b:widget-setting>
-        </b:widget-settings>
-        <b:includable id='main'><data:content/></b:includable>
-      </b:widget>
-      <b:widget id='HTML104' locked='false' title='Above Related Tools - Ad Row 4 (4:1)' type='HTML' version='2' visible='false'>
-        <b:widget-settings>
-          <b:widget-setting name='content'><![CDATA[<script async="async" data-cfasync="false" src="https://bancadeltempoidea.org/21/eb334bc971381120f4bae851e751fee4"></script>
-<div id="container-eb334bc971381120f4bae851e751fee4"></div>]]></b:widget-setting>
-        </b:widget-settings>
-        <b:includable id='main'><data:content/></b:includable>
-      </b:widget>
-    </b:section>
-  </div>
-
-  <div class='pre-process-ad-wrap' id='pre-process-ad-wrap'>
-    <div class='ad-banner-top-wrap' data-ad-slot='pre-process-728x90'/>
-  </div>
-
-  <div id='tool-content-container'/>
-
-  <div class='result-ad-storage' id='hidden-ad-storage'>
-    <div class='result-ad-box' id='ad-gate-result-box'>
-      <p class='ad-slot-label' style='font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); margin: 0 0 6px 0; font-weight: 600;'>Advertisement</p>
-      <b:section class='ad-slot-section' id='ad-slot-above-results' maxwidgets='4' name='Ads Above Download/Copy Button (4 Rows)' showaddelement='yes'>
-        <b:widget id='HTML105' locked='false' title='Above Download Button - Ad Row 1 (4:1)' type='HTML' version='2' visible='false'>
-          <b:widget-settings>
-            <b:widget-setting name='content'><![CDATA[<script async="async" data-cfasync="false" src="https://bellnewyork.org/21/b1e64ce22db2a6eadbd615bf17d9bd08"></script>
-<div id="container-b1e64ce22db2a6eadbd615bf17d9bd08"></div>]]></b:widget-setting>
-          </b:widget-settings>
-          <b:includable id='main'><data:content/></b:includable>
-        </b:widget>
-        <b:widget id='HTML106' locked='false' title='Above Download Button - Ad Row 2 (4:1)' type='HTML' version='2' visible='false'>
-          <b:widget-settings>
-            <b:widget-setting name='content'><![CDATA[<script async="async" data-cfasync="false" src="https://bancadeltempoidea.org/21/52df2453eec80e32c48b6fb062a4c44c"></script>
-<div id="container-52df2453eec80e32c48b6fb062a4c44c"></div>]]></b:widget-setting>
-          </b:widget-settings>
-          <b:includable id='main'><data:content/></b:includable>
-        </b:widget>
-        <b:widget id='HTML107' locked='false' title='Above Download Button - Ad Row 3 (4:1)' type='HTML' version='2' visible='false'>
-          <b:widget-settings>
-            <b:widget-setting name='content'><![CDATA[<script async="async" data-cfasync="false" src="https://bicea.org/21/b6a48621d12ea7d79a517c336349a2e9"></script>
-<div id="container-b6a48621d12ea7d79a517c336349a2e9"></div>]]></b:widget-setting>
-          </b:widget-settings>
-          <b:includable id='main'><data:content/></b:includable>
-        </b:widget>
-        <b:widget id='HTML108' locked='false' title='Above Download Button - Ad Row 4 (4:1)' type='HTML' version='2' visible='false'>
-          <b:widget-settings>
-            <b:widget-setting name='content'><![CDATA[<script async="async" data-cfasync="false" src="https://bancadeltempoidea.org/21/8d40ddf4a0136ce1c539c45da92bc94e"></script>
-<div id="container-8d40ddf4a0136ce1c539c45da92bc94e"></div>]]></b:widget-setting>
-          </b:widget-settings>
-          <b:includable id='main'><data:content/></b:includable>
-        </b:widget>
-      </b:section>
-    </div>
-  </div>
-
-  <b:if cond='data:view.isHomepage'>
-    <div class='home-section'>
-      <div class='home-intro'>
-        <h2>What is Manthan Jankari?</h2>
-        <p>Manthan Jankari is an independent <strong>Tech &amp; AI publication and creator utility hub</strong>. Every day we publish practical guides on <strong>Latest Tech, AI Models, AI Tools, and Social Media Creator Workflows</strong>, alongside fast, browser-based utilities to streamline your digital tasks.</p>
-        <p>Built for <strong>developers, content creators, digital marketers, and tech enthusiasts</strong>, our platform brings reliable AI &amp; tech reporting together with free, privacy-first browser tools in one clean interface.</p>
-      </div>
-
-      <h2 class='section-title'>Explore Tech &amp; AI Categories</h2>
-      <p class='section-desc'>Browse daily news, tutorials, and deep dives across AI, technology, and creator platforms.</p>
-      <div class='tools-grid'>
-        <a class='tool-card' href='https://www.manthanjankari.com/search?max-results=12' style='padding: 20px; text-decoration: none;'><i class='fa-solid fa-newspaper' style='font-size: 28px; color: #2563eb;'/><h3 style='font-size: 1rem;'>All Articles</h3></a>
-        <a class='tool-card' href='https://www.manthanjankari.com/search/label/AI%20Models?max-results=12' style='padding: 20px; text-decoration: none;'><i class='fa-solid fa-microchip' style='font-size: 28px; color: #38bdf8;'/><h3 style='font-size: 1rem;'>AI Models</h3></a>
-        <a class='tool-card' href='https://www.manthanjankari.com/search/label/AI%20Tools?max-results=12' style='padding: 20px; text-decoration: none;'><i class='fa-solid fa-wand-magic-sparkles' style='font-size: 28px; color: #3b82f6;'/><h3 style='font-size: 1rem;'>AI Tools</h3></a>
-        <a class='tool-card' href='https://www.manthanjankari.com/search/label/Latest%20Tech?max-results=12' style='padding: 20px; text-decoration: none;'><i class='fa-solid fa-bolt' style='font-size: 28px; color: #f59e0b;'/><h3 style='font-size: 1rem;'>Latest Tech</h3></a>
-        <a class='tool-card' href='https://www.manthanjankari.com/search/label/Social%20Media?max-results=12' style='padding: 20px; text-decoration: none;'><i class='fa-solid fa-share-nodes' style='font-size: 28px; color: #10b981;'/><h3 style='font-size: 1rem;'>Social Media</h3></a>
-        <a class='tool-card' href='https://www.manthanjankari.com/search/label/Creator%20Tips?max-results=12' style='padding: 20px; text-decoration: none;'><i class='fa-solid fa-video' style='font-size: 28px; color: #f43f5e;'/><h3 style='font-size: 1rem;'>Creator Tips</h3></a>
-      </div>
-      
-      <h2 class='section-title'>Featured Creator Tools</h2>
-      <p class='section-desc'>100% browser-based utilities to format posts, preview thumbnails, and plan content.</p>
-      <div class='tools-grid'>
-        <a class='tool-card ig' href='https://www.manthanjankari.com/p/instagram-caption-copy.html' style='padding: 20px; text-decoration: none;'><i class='fa-solid fa-closed-captioning' style='font-size: 28px; color:#e1306c;'/><h3 style='font-size: 1rem;'>Instagram Caption Copy</h3></a>
-        <a class='tool-card fb' href='https://www.manthanjankari.com/p/facebook-caption-copy.html' style='padding: 20px; text-decoration: none;'><i class='fa-solid fa-closed-captioning' style='font-size: 28px; color:#1877f2;'/><h3 style='font-size: 1rem;'>Facebook Caption Copy</h3></a>
-        <a class='tool-card yt' href='https://www.manthanjankari.com/p/youtube-title-generator.html' style='padding: 20px; text-decoration: none;'><i class='fa-brands fa-youtube' style='font-size: 28px; color:#ff0033;'/><h3 style='font-size: 1rem;'>YouTube Title &amp; Hook Analyzer</h3></a>
-        <a class='tool-card yt' href='https://www.manthanjankari.com/p/youtube-thumbnail-previewer.html' style='padding: 20px; text-decoration: none;'><i class='fa-solid fa-eye' style='font-size: 28px; color:#ff0033;'/><h3 style='font-size: 1rem;'>YouTube Thumbnail Previewer</h3></a>
-        <a class='tool-card yt' href='https://www.manthanjankari.com/p/youtube-revenue-calculator.html' style='padding: 20px; text-decoration: none;'><i class='fa-solid fa-calculator' style='font-size: 28px; color:#ff0033;'/><h3 style='font-size: 1rem;'>YouTube RPM &amp; AdSense Calculator</h3></a>
-        <a class='tool-card ig' href='https://www.manthanjankari.com/p/instagram-caption-formatter.html' style='padding: 20px; text-decoration: none;'><i class='fa-brands fa-instagram' style='font-size: 28px; color:#e1306c;'/><h3 style='font-size: 1rem;'>Instagram Caption Line-Break Formatter</h3></a>
-        <a class='tool-card ig' href='https://www.manthanjankari.com/p/instagram-grid-splitter.html' style='padding: 20px; text-decoration: none;'><i class='fa-solid fa-table-cells' style='font-size: 28px; color:#e1306c;'/><h3 style='font-size: 1rem;'>Instagram Grid &amp; Carousel Splitter</h3></a>
-        <a class='tool-card tw' href='https://www.manthanjankari.com/p/twitter-thread-splitter.html' style='padding: 20px; text-decoration: none;'><i class='fa-brands fa-x-twitter' style='font-size: 28px;'/><h3 style='font-size: 1rem;'>X / Twitter Thread Splitter</h3></a>
-        <a class='tool-card tt' href='https://www.manthanjankari.com/p/tiktok-safe-zone-preview.html' style='padding: 20px; text-decoration: none;'><i class='fa-brands fa-tiktok' style='font-size: 28px; color:#25f4ee;'/><h3 style='font-size: 1rem;'>TikTok 9:16 Safe Zone Previewer</h3></a>
-        <a class='tool-card fb' href='https://www.manthanjankari.com/p/facebook-post-formatter.html' style='padding: 20px; text-decoration: none;'><i class='fa-brands fa-facebook' style='font-size: 28px; color:#1877f2;'/><h3 style='font-size: 1rem;'>Facebook Post &amp; Text Formatter</h3></a>
-        <a class='tool-card pt' href='https://www.manthanjankari.com/p/pinterest-aspect-ratio-resizer.html' style='padding: 20px; text-decoration: none;'><i class='fa-brands fa-pinterest' style='font-size: 28px; color:#e60023;'/><h3 style='font-size: 1rem;'>Pinterest 2:3 Pin Resizer</h3></a>
-        <a class='tool-card' href='https://www.manthanjankari.com/p/caption-transcript-cleaner.html' style='padding: 20px; text-decoration: none;'><i class='fa-solid fa-closed-captioning' style='font-size: 28px; color:#2563eb;'/><h3 style='font-size: 1rem;'>SRT / VTT Transcript Cleaner</h3></a>
-      </div>
-
-      <h2 class='section-title'>Organized Tool Categories</h2>
-      <p class='section-desc'>Select a platform below to open all creator utilities built for that network.</p>
-      <div class='tools-grid'>
-        <a class='tool-card' href='https://www.manthanjankari.com/p/youtube-tools.html' style='padding: 20px; text-decoration: none;'><i class='fa-brands fa-youtube' style='font-size: 28px; color: #ff0033;'/><h3 style='font-size: 1rem;'>YouTube Tools</h3></a>
-        <a class='tool-card' href='https://www.manthanjankari.com/p/tiktok-tools.html' style='padding: 20px; text-decoration: none;'><i class='fa-brands fa-tiktok' style='font-size: 28px; color: #25f4ee;'/><h3 style='font-size: 1rem;'>TikTok Tools</h3></a>
-        <a class='tool-card' href='https://www.manthanjankari.com/p/instagram-tools.html' style='padding: 20px; text-decoration: none;'><i class='fa-brands fa-instagram' style='font-size: 28px; color: #e1306c;'/><h3 style='font-size: 1rem;'>Instagram Tools</h3></a>
-        <a class='tool-card' href='https://www.manthanjankari.com/p/facebook-tools.html' style='padding: 20px; text-decoration: none;'><i class='fa-brands fa-facebook' style='font-size: 28px; color: #1877f2;'/><h3 style='font-size: 1rem;'>Facebook Tools</h3></a>
-        <a class='tool-card' href='https://www.manthanjankari.com/p/twitter-tools.html' style='padding: 20px; text-decoration: none;'><i class='fa-brands fa-x-twitter' style='font-size: 28px; color: var(--text-main);'/><h3 style='font-size: 1rem;'>Twitter/X Tools</h3></a>
-        <a class='tool-card' href='https://www.manthanjankari.com/p/pinterest-tools.html' style='padding: 20px; text-decoration: none;'><i class='fa-brands fa-pinterest' style='font-size: 28px; color: #e60023;'/><h3 style='font-size: 1rem;'>Pinterest Tools</h3></a>
-        <a class='tool-card' href='https://www.manthanjankari.com/p/snapchat-tools.html' style='padding: 20px; text-decoration: none;'><i class='fa-brands fa-snapchat' style='font-size: 28px; color: #eab308;'/><h3 style='font-size: 1rem;'>Snapchat Tools</h3></a>
-        <a class='tool-card' href='https://www.manthanjankari.com/p/creator-tools.html' style='padding: 20px; text-decoration: none;'><i class='fa-solid fa-wand-magic-sparkles' style='font-size: 28px; color: #2563eb;'/><h3 style='font-size: 1rem;'>Creator Utilities</h3></a>
-      </div>
-
-      <h2 class='section-title'>How SocialKitTools Works</h2>
-      <p class='section-desc'>Every utility runs directly inside your browser &#8212; no sign-up, no server uploads, and instant results.</p>
-      <div class='how-to-grid'>
-        <div class='step-card'><div class='step-icon'>1</div><h4>Choose Your Tool</h4><p>Select a creator utility for YouTube, TikTok, Instagram, X, Facebook, Pinterest, or Snapchat.</p></div>
-        <div class='step-card'><div class='step-icon'>2</div><h4>Add Your Content</h4><p>Type or paste your own draft text, numbers, or select a local image from your device.</p></div>
-        <div class='step-card'><div class='step-icon'>3</div><h4>Process Locally</h4><p>Your browser formats, calculates, or previews everything instantly in local memory.</p></div>
-        <div class='step-card'><div class='step-icon'>4</div><h4>Copy or Save</h4><p>Copy your formatted text or save your resized image directly to your device.</p></div>
-      </div>
-
-      <div class='seo-content' style='margin-top: 50px;'>
-        <h2 style='color: var(--text-main);'><i class='fa-solid fa-shield-halved' style='color: var(--primary);'/> Our Commitment to Privacy</h2>
-        <p>At SocialKitTools, your privacy comes first. Every calculator, formatter, previewer, and image resizer executes <strong>100% client-side inside your web browser</strong>. Your drafts, transcripts, and local images never leave your device and are never uploaded, logged, or stored on external servers.</p>
-      </div>
-
-      <h2 class='section-title' id='faq' style='scroll-margin-top: 90px;'>Frequently Asked Questions</h2>
-      <div class='seo-content'>
-        <div class='faq-accordion'>
-          <details class='faq-item'><summary class='faq-summary'>What is SocialKitTools? <i class='fa-solid fa-chevron-down'/></summary><div class='faq-content'>SocialKitTools is a Tech &amp; AI publication and 100% browser-based creator utility hub offering caption formatters, thread splitters, engagement calculators, and local thumbnail/image previewers.</div></details>
-          <details class='faq-item'><summary class='faq-summary'>Are my images or text uploaded to a server? <i class='fa-solid fa-chevron-down'/></summary><div class='faq-content'>No. All tools run locally in your browser using JavaScript and HTML5 Canvas, so your files and text stay completely private on your device.</div></details>
-          <details class='faq-item'><summary class='faq-summary'>Are SocialKitTools tools free to use? <i class='fa-solid fa-chevron-down'/></summary><div class='faq-content'>Yes, all creator utilities and Tech &amp; AI guides are completely free to use without registration.</div></details>
-          <details class='faq-item'><summary class='faq-summary'>Which social media platforms are supported? <i class='fa-solid fa-chevron-down'/></summary><div class='faq-content'>We provide dedicated creator utilities for YouTube, TikTok, Instagram, Facebook, Twitter/X, Pinterest, Snapchat, plus general SRT/VTT transcript, UTM, and image tools.</div></details>
-          <details class='faq-item'><summary class='faq-summary'>Does SocialKitTools require an account? <i class='fa-solid fa-chevron-down'/></summary><div class='faq-content'>No account creation or login is required to use any of the tools or read articles on our website.</div></details>
-          <details class='faq-item'><summary class='faq-summary'>Where can I find Tech &amp; AI articles and guides? <i class='fa-solid fa-chevron-down'/></summary><div class='faq-content'>Visit our Tech &amp; AI section in the top menu or footer to browse daily articles on AI Models, AI Tools, Latest Tech, Social Media, and Creator Tips.</div></details>
-          <details class='faq-item'><summary class='faq-summary'>How can I contact SocialKitTools? <i class='fa-solid fa-chevron-down'/></summary><div class='faq-content'>You can reach us directly via the Contact page linked in the website footer or email socialkittools@gmail.com.</div></details>
-          <details class='faq-item'><summary class='faq-summary'>Where can I read the privacy policy, terms, and disclaimer? <i class='fa-solid fa-chevron-down'/></summary><div class='faq-content'>Our Privacy Policy, Terms of Service, and Disclaimer are permanently linked in the Legal section of the website footer.</div></details>
-        </div>
-      </div>
-    </div>
   </b:if>
 
   <b:section class='main' id='main' showaddelement='yes'>
@@ -1886,7 +1681,7 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
                    &quot;@type&quot;: &quot;Person&quot;,
                    &quot;name&quot;: &quot;Manthan Jankari Desk&quot;,
                    &quot;url&quot;: &quot;https://www.manthanjankari.com/p/about-us.html&quot;,
-                   &quot;sameAs&quot;: [&quot;https://www.linkedin.com/in/sachin567kr/&quot;]
+                   &quot;sameAs&quot;: [&quot;https://x.com/manthanjankari&quot;]
                  },
                  &quot;publisher&quot;: {
                    &quot;@type&quot;: &quot;Organization&quot;,
@@ -1937,7 +1732,7 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
                <div class='skt-author-box'>
                  <a aria-label='Manthan Jankari Desk Author Profile' class='skt-author-avatar' href='https://www.manthanjankari.com/p/about-us.html'><img alt='Manthan Jankari Desk' height='60' src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhaiCu_4Ld9f1E_DDV66thZPm3REjL3HBWQIbwCP1QZAO8m_NP06EuU2MZqtiLgAoCN_de1qZEwJXQWxcJ9NqNtp3K2Y3XCjMObxTXHtAvttb0QUG-TrkZz2Itvv6G815OTWoL5c6dh2jPDsRWSYV278rhi-A9-X5O7dnu3Tr0aCYhJ9OAKihHWY5390DU/s1600/image.png' title='Manthan Jankari Desk' width='60'/></a>
                  <div style='flex: 1; min-width: 220px;'>
-                   <div style='font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;'><a href='https://www.manthanjankari.com/p/about-us.html' style='color: var(--text-main);'>Manthan Jankari Desk</a> <span class='skt-author-badge'>Data Engineer &#8226; Web &amp; AI Enthusiast</span> <a aria-label='Manthan Jankari Desk on LinkedIn' href='https://www.linkedin.com/in/sachin567kr/' rel='noopener noreferrer me' style='display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;font-weight:600;color:#0a66c2;background:#eff6ff;border:1px solid #bfdbfe;padding:2px 9px;border-radius:999px;text-decoration:none;' target='_blank'><i class='fa-brands fa-linkedin'/> LinkedIn</a></div>
+                   <div style='font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;'><a href='https://www.manthanjankari.com/p/about-us.html' style='color: var(--text-main);'>Manthan Jankari Desk</a> <span class='skt-author-badge'>Data Engineer &#8226; Web &amp; AI Enthusiast</span> <a aria-label='Manthan Jankari Desk on LinkedIn' href='https://x.com/manthanjankari' rel='noopener noreferrer me' style='display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;font-weight:600;color:#0a66c2;background:#eff6ff;border:1px solid #bfdbfe;padding:2px 9px;border-radius:999px;text-decoration:none;' target='_blank'><i class='fa-brands fa-linkedin'/> LinkedIn</a></div>
                    <p style='margin: 0; font-size: 0.93rem; line-height: 1.6; color: var(--text-muted);'>Data engineer by profession and an enthusiastic learner in web and AI development, sharing AI model updates, practical tools, and creator workflows at <a href='https://www.manthanjankari.com/p/about-us.html' style='color: var(--primary); font-weight: 600;'>Manthan Jankari</a>.</p>
                  </div>
                </div>
@@ -1961,11 +1756,11 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
                <div class='skt-alerts-box' id='skt-alerts-box' style='margin-top: 14px; padding: 16px 14px; border-radius: 14px; border: 1px solid var(--border); background: #f8fafc; text-align: center;'>
                  <div style='font-size: 0.94rem; font-weight: 700; color: var(--text-main); margin-bottom: 12px;'>Get Latest Post Alerts on WhatsApp and Telegram</div>
                  <div style='display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;'>
-                   <a href='https://whatsapp.com/channel/0029VbEGXUU6WaKu9WYsLp2S' rel='noopener noreferrer' style='display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 8px; border-radius: 10px; border: 1px solid var(--border); background: #ffffff; color: var(--text-main); font-size: 0.84rem; font-weight: 600; text-decoration: none; white-space: nowrap;' target='_blank'>
+                   <a href='https://whatsapp.com/channel/0029Vb6tzWp8F2pGA1Z9Ra3N' rel='noopener noreferrer' style='display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 8px; border-radius: 10px; border: 1px solid var(--border); background: #ffffff; color: var(--text-main); font-size: 0.84rem; font-weight: 600; text-decoration: none; white-space: nowrap;' target='_blank'>
                      <i class='fa-brands fa-whatsapp' style='font-size: 18px; color: #25D366;'/>
                      <span>WhatsApp</span>
                    </a>
-                   <a href='https://t.me/SocialKitTools' rel='noopener noreferrer' style='display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 8px; border-radius: 10px; border: 1px solid var(--border); background: #ffffff; color: var(--text-main); font-size: 0.84rem; font-weight: 600; text-decoration: none; white-space: nowrap;' target='_blank'>
+                   <a href='https://t.me/ManthanJankari' rel='noopener noreferrer' style='display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 8px; border-radius: 10px; border: 1px solid var(--border); background: #ffffff; color: var(--text-main); font-size: 0.84rem; font-weight: 600; text-decoration: none; white-space: nowrap;' target='_blank'>
                      <i class='fa-brands fa-telegram' style='font-size: 18px; color: #229ED9;'/>
                      <span>Telegram</span>
                    </a>
@@ -2366,62 +2161,53 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
       <b:widget-settings>
         <b:widget-setting name='content'><![CDATA[<div class='footer-grid'>
       <div class='footer-col'>
-        <div class='nav-brand' style='margin-bottom: 20px; color: var(--text-main); font-size: 20px;'>
+        <div class='nav-brand' style='margin-bottom: 16px; color: var(--text-main); font-size: 20px; font-weight: 800;'>
           Manthan Jankari
         </div>
-        <p>Your daily hub for Latest Tech, AI Models, AI Tools, and free browser-based creator utilities to work smarter online.</p>
+        <p>मंथन जानकारी (Manthan Jankari) भारत का भरोसेमंद हिंदी न्यूज़ पोर्टल है, जहाँ आपको फाइनेंस, सरकारी योजना, ऑटो, टेक, क्रिकेट, मनोरंजन और शिक्षा की सबसे तेज़ खबरें मिलती हैं।</p>
         <div class='skt-footer-socials' style='display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;'>
-          <a aria-label='Instagram' href='https://www.instagram.com/social.kit.tools/' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#e1306c;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-instagram'></i></a>
-          <a aria-label='Facebook' href='https://www.facebook.com/socialkittoolscom/' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#1877f2;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-facebook-f'></i></a>
-          <a aria-label='X Twitter' href='https://x.com/SocialKitTools' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#0f172a;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-x-twitter'></i></a>
-          <a aria-label='YouTube' href='https://www.youtube.com/@SocialKitTools' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#ff0000;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-youtube'></i></a>
-          <a aria-label='Telegram' href='https://t.me/SocialKitTools' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#229ED9;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-telegram'></i></a>
-          <a aria-label='WhatsApp Channel' href='https://whatsapp.com/channel/0029VbEGXUU6WaKu9WYsLp2S' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#25D366;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-whatsapp'></i></a>
-          <a aria-label='Reddit' href='https://www.reddit.com/user/socialkittools/' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#ff4500;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-reddit'></i></a>
-          <a aria-label='Tumblr' href='https://socialkittools.tumblr.com/' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#35465c;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-tumblr'></i></a>
-          <a aria-label='Threads' href='https://www.threads.net/@social.kit.tools' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#0f172a;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-threads'></i></a>
+          <a aria-label='Telegram' href='https://t.me/ManthanJankari' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#229ED9;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-telegram'></i></a>
+          <a aria-label='WhatsApp Channel' href='https://whatsapp.com/channel/0029Vb6tzWp8F2pGA1Z9Ra3N' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#25D366;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-whatsapp'></i></a>
+          <a aria-label='Facebook' href='https://facebook.com/mathan.jankari' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#1877f2;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-facebook-f'></i></a>
+          <a aria-label='Instagram' href='https://www.instagram.com/manthan.jankari' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#e1306c;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-instagram'></i></a>
+          <a aria-label='X Twitter' href='https://x.com/manthanjankari' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#0f172a;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-x-twitter'></i></a>
+          <a aria-label='YouTube' href='https://youtube.com/@manthanjankari' rel='noopener noreferrer' target='_blank' style='width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#f8fafc;color:#ff0000;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;'><i class='fa-brands fa-youtube'></i></a>
         </div>
       </div>
       <div class='footer-col'>
-        <h4>Tools</h4>
+        <h4>प्रमुख श्रेणियाँ</h4>
         <ul class='footer-links'>
-          <li><a href='https://www.manthanjankari.com/p/youtube-tools.html'>YouTube Tools</a></li>
-          <li><a href='https://www.manthanjankari.com/p/tiktok-tools.html'>TikTok Tools</a></li>
-          <li><a href='https://www.manthanjankari.com/p/instagram-tools.html'>Instagram Tools</a></li>
-          <li><a href='https://www.manthanjankari.com/p/facebook-tools.html'>Facebook Tools</a></li>
-          <li><a href='https://www.manthanjankari.com/p/twitter-tools.html'>Twitter/X Tools</a></li>
-          <li><a href='https://www.manthanjankari.com/p/pinterest-tools.html'>Pinterest Tools</a></li>
-          <li><a href='https://www.manthanjankari.com/p/snapchat-tools.html'>Snapchat Tools</a></li>
-          <li><a href='https://www.manthanjankari.com/p/creator-tools.html'>Creator Utilities</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Finance?max-results=12'>फाइनेंस (Finance)</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Sarkari%20Yojana?max-results=12'>सरकारी योजना</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Auto?max-results=12'>ऑटो (Auto &amp; EV)</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Tech?max-results=12'>टेक व मोबाइल</a></li>
         </ul>
       </div>
       <div class='footer-col'>
-        <h4>Tech &amp; AI</h4>
+        <h4>अन्य श्रेणियाँ</h4>
         <ul class='footer-links'>
-          <li><a href='https://www.manthanjankari.com/search?max-results=12'>All Articles</a></li>
-          <li><a href='https://www.manthanjankari.com/search/label/AI%20Models?max-results=12'>AI Models</a></li>
-          <li><a href='https://www.manthanjankari.com/search/label/AI%20Tools?max-results=12'>AI Tools</a></li>
-          <li><a href='https://www.manthanjankari.com/search/label/Latest%20Tech?max-results=12'>Latest Tech</a></li>
-          <li><a href='https://www.manthanjankari.com/search/label/Social%20Media?max-results=12'>Social Media</a></li>
-          <li><a href='https://www.manthanjankari.com/search/label/Creator%20Tips?max-results=12'>Creator Tips</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Cricket?max-results=12'>क्रिकेट व खेल</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Entertainment?max-results=12'>मनोरंजन व OTT</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Lifestyle?max-results=12'>लाइफस्टाइल व राशिफल</a></li>
+          <li><a href='https://www.manthanjankari.com/search/label/Education?max-results=12'>शिक्षा व नौकरी</a></li>
         </ul>
       </div>
       <div class='footer-col'>
-        <h4>Explore</h4>
+        <h4>हमारे बारे में</h4>
         <ul class='footer-links'>
-          <li><a href='https://www.manthanjankari.com/'>Home</a></li>
-          <li><a href='https://www.manthanjankari.com/search?max-results=12'>Guides &amp; Blog</a></li>
+          <li><a href='https://www.manthanjankari.com/'>होम (Home)</a></li>
           <li><a href='https://www.manthanjankari.com/p/about-us.html'>About Us</a></li>
-          <li><a href='https://www.manthanjankari.com/p/contact-us.html'>Contact</a></li>
+          <li><a href='https://www.manthanjankari.com/p/about-author.html'>About Author</a></li>
+          <li><a href='https://www.manthanjankari.com/p/contact-us.html'>Contact Us</a></li>
+          <li><a href='https://www.manthanjankari.com/p/advertise.html'>Advertise</a></li>
         </ul>
       </div>
       <div class='footer-col'>
-        <h4>Legal</h4>
+        <h4>कानूनी जानकारी</h4>
         <ul class='footer-links'>
-          <li><a href='https://www.manthanjankari.com/p/terms.html'>Terms of Service</a></li>
-          <li><a href='https://www.manthanjankari.com/p/disclaimer.html'>Disclaimer</a></li>
-          <li><a href='https://www.manthanjankari.com/p/privacy.html'>Privacy Policy</a></li>
-          <li><a href='https://www.manthanjankari.com/p/sitemap.html'>Sitemap</a></li>
+          <li><a href='https://www.manthanjankari.com/p/privacy-policy.html'>Privacy Policy</a></li>
+          <li><a href='https://www.manthanjankari.com/p/terms-of-service.html'>Terms of Service</a></li>
+          <li><a href='https://www.manthanjankari.com/sitemap.xml'>Sitemap</a></li>
         </ul>
       </div>
     </div>]]></b:widget-setting>
@@ -2445,167 +2231,8 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
   </b:section>
   </footer>
 
-  <div id='google_translate_element'/>
   <script type='text/javascript'>
   //<![CDATA[
-    var sktTranslateLoaded = false;
-    var sktTranslatePending = null;
-    function googleTranslateElementInit() {
-      new google.translate.TranslateElement({
-        pageLanguage: 'en',
-        includedLanguages: 'en,fr,de,es,hi,bn,ur,mr,ta,te,gu,pa,ml,kn,pt,it,nl,ru,ar,id,ms,tr,vi,th,ja,ko,zh-CN',
-        autoDisplay: false
-      }, 'google_translate_element');
-      if (sktTranslatePending) sktApplyTranslate(sktTranslatePending);
-    }
-    var sktApplyTimer = null;
-    function sktApplyTranslate(code) {
-      if (sktApplyTimer) clearInterval(sktApplyTimer);
-      var tries = 0;
-      var dispatched = 0;
-      sktApplyTimer = setInterval(function() {
-        tries++;
-        var done = document.documentElement.classList.contains('translated-ltr') ||
-                   document.documentElement.classList.contains('translated-rtl');
-        if (done && dispatched > 0 && tries > 3) {
-          try { sessionStorage.removeItem('skt_lang_reload'); } catch(e) {}
-          clearInterval(sktApplyTimer);
-          sktApplyTimer = null;
-          return;
-        }
-        var selectField = document.querySelector('select.goog-te-combo');
-        if (selectField && (dispatched === 0 || tries % 20 === 0)) {
-          dispatched++;
-          selectField.value = code;
-          selectField.dispatchEvent(new Event('change', { bubbles: true }));
-          if (typeof selectField.onchange === 'function') {
-            try { selectField.onchange(); } catch(e) {}
-          }
-        }
-        if (tries === 45) {
-          // Slow mobile network: script may not be ready. Reload once, cookie will auto-translate.
-          try {
-            var key = code + '|' + window.location.pathname;
-            if (sessionStorage.getItem('skt_lang_reload') !== key) {
-              sessionStorage.setItem('skt_lang_reload', key);
-              clearInterval(sktApplyTimer);
-              sktApplyTimer = null;
-              window.location.reload();
-              return;
-            }
-          } catch(e) {}
-        }
-        if (tries > 75) { clearInterval(sktApplyTimer); sktApplyTimer = null; }
-      }, 400);
-    }
-    window.sktLoadTranslate = function(code) {
-      sktTranslatePending = code || sktTranslatePending;
-      if (sktTranslateLoaded) {
-        if (code) sktApplyTranslate(code);
-        return;
-      }
-      sktTranslateLoaded = true;
-      var s = document.createElement('script');
-      s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-      s.onerror = function() {
-        sktTranslateLoaded = false;
-        setTimeout(function() { window.sktLoadTranslate(sktTranslatePending); }, 1000);
-      };
-      document.body.appendChild(s);
-    };
-    (function() {
-      var match = document.cookie.match(/googtrans=\/en\/([a-zA-Z-]+)/i);
-      if (match && match[1] && match[1].toLowerCase() !== 'en') {
-        setTimeout(function() { window.sktLoadTranslate(match[1]); }, 100);
-      }
-    })();
-  //]]>
-  </script>
-
-  <script type='text/javascript'>
-    //<![CDATA[
-
-    /* ==========================================================================
-       4x4 SQUARE AD GRID RUNTIME HELPER (ZERO TEXT - 1:1 SQUARES)
-       - Enforces CSS Grid repeat(4, 1fr) so columns are strictly aligned
-       - Forces width = height (1:1 square) across all devices
-       - Preserves Adsterra settings naturally without DOM tampering
-       ========================================================================== */
-    function enforce4x1AdLayout() {
-      try {
-        var adContainers = document.querySelectorAll('div[id^="container-"]');
-        if (!adContainers || adContainers.length === 0) return;
-        adContainers.forEach(function(box) {
-          box.style.setProperty('width', '100%', 'important');
-          box.style.setProperty('max-width', '100%', 'important');
-          box.style.setProperty('overflow', 'hidden', 'important');
-          
-          // 1. Force true 4-column CSS Grid
-          var stands = box.querySelectorAll('[class*="stand"], [class*="__stand"]');
-          if (stands.length === 0) {
-            stands = box.querySelectorAll(':scope > div, :scope > div > div');
-          }
-          stands.forEach(function(st) {
-            st.style.setProperty('display', 'grid', 'important');
-            st.style.setProperty('grid-template-columns', 'repeat(4, 1fr)', 'important');
-            st.style.setProperty('gap', '6px', 'important');
-            st.style.setProperty('width', '100%', 'important');
-            st.style.setProperty('box-sizing', 'border-box', 'important');
-            st.style.setProperty('padding', '0', 'important');
-            st.style.setProperty('margin', '0 auto', 'important');
-          });
-
-          // 2. Identify 4 ad item columns & enforce 1:1 square shape
-          var items = box.querySelectorAll('[class*="bn-container"], [class*="__bn-container"]');
-          if (items.length === 0) {
-            items = box.querySelectorAll('[class*="stand"] > div, [class*="__stand"] > div');
-          }
-          items.forEach(function(item) {
-            item.style.setProperty('width', '100%', 'important');
-            item.style.setProperty('aspect-ratio', '1 / 1', 'important');
-            item.style.setProperty('overflow', 'hidden', 'important');
-            item.style.setProperty('box-sizing', 'border-box', 'important');
-            item.style.setProperty('display', 'block', 'important');
-            item.style.setProperty('padding', '0', 'important');
-            item.style.setProperty('margin', '0', 'important');
-            item.style.setProperty('border-radius', '8px', 'important');
-            
-            var cardWidth = item.offsetWidth;
-            if (cardWidth > 20) {
-              item.style.setProperty('height', cardWidth + 'px', 'important');
-            }
-          });
-
-          var imgs = box.querySelectorAll('img');
-          imgs.forEach(function(img) {
-            img.style.setProperty('display', 'block', 'important');
-            img.style.setProperty('width', '100%', 'important');
-            img.style.setProperty('height', '100%', 'important');
-            img.style.setProperty('aspect-ratio', '1 / 1', 'important');
-            img.style.setProperty('object-fit', 'cover', 'important');
-            img.style.setProperty('border-radius', '8px', 'important');
-            img.style.setProperty('margin', '0 auto', 'important');
-            img.style.setProperty('padding', '0', 'important');
-
-            var p = img.parentElement;
-            if (p && p !== box && !p.id) {
-              p.style.setProperty('width', '100%', 'important');
-              p.style.setProperty('height', '100%', 'important');
-              p.style.setProperty('aspect-ratio', '1 / 1', 'important');
-              p.style.setProperty('overflow', 'hidden', 'important');
-              p.style.setProperty('display', 'block', 'important');
-            }
-          });
-        });
-      } catch(e){}
-    }
-
-    window.addEventListener('load', enforce4x1AdLayout);
-    document.addEventListener('DOMContentLoaded', enforce4x1AdLayout);
-    window.addEventListener('resize', enforce4x1AdLayout);
-    [100, 300, 600, 1200, 2500, 4000].forEach(function(t) { setTimeout(enforce4x1AdLayout, t); });
-
-
     const toolsRegistry = {
       youtube: {
         title: "YouTube Creator Tools",
@@ -3289,8 +2916,8 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
               inlineBox.id = 'skt-inline-alerts';
               inlineBox.style.cssText = 'margin:16px 0 20px 0;padding:10px 10px;border-radius:12px;border:1px solid var(--border);background:#f8fafc;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:nowrap;white-space:nowrap;text-align:center;';
               inlineBox.innerHTML = '<span style="font-size:0.8rem;font-weight:700;color:var(--text-main);white-space:nowrap;">Get Latest Post Alerts</span>' +
-                '<a class="skt-share-btn" href="https://whatsapp.com/channel/0029VbEGXUU6WaKu9WYsLp2S" target="_blank" rel="noopener noreferrer" style="background:#ffffff;padding:0 10px;height:32px;font-size:0.78rem;"><i class="fa-brands fa-whatsapp" style="color:#25D366;font-size:14px;"></i> WhatsApp</a>' +
-                '<a class="skt-share-btn" href="https://t.me/SocialKitTools" target="_blank" rel="noopener noreferrer" style="background:#ffffff;padding:0 10px;height:32px;font-size:0.78rem;"><i class="fa-brands fa-telegram" style="color:#229ED9;font-size:14px;"></i> Telegram</a>';
+                '<a class="skt-share-btn" href="https://whatsapp.com/channel/0029Vb6tzWp8F2pGA1Z9Ra3N" target="_blank" rel="noopener noreferrer" style="background:#ffffff;padding:0 10px;height:32px;font-size:0.78rem;"><i class="fa-brands fa-whatsapp" style="color:#25D366;font-size:14px;"></i> WhatsApp</a>' +
+                '<a class="skt-share-btn" href="https://t.me/ManthanJankari" target="_blank" rel="noopener noreferrer" style="background:#ffffff;padding:0 10px;height:32px;font-size:0.78rem;"><i class="fa-brands fa-telegram" style="color:#229ED9;font-size:14px;"></i> Telegram</a>';
               firstPara.insertAdjacentElement('afterend', inlineBox);
             }
           }
