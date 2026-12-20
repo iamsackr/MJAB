@@ -4599,5 +4599,126 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
   })();
   //]]>
   </script>
+
+  <div aria-live='polite' id='mj-push-banner' role='dialog'>
+    <div class='mj-push-head'>
+      <div class='mj-push-ico'><i class='fa-solid fa-bell'/></div>
+      <div>
+        <div class='mj-push-title'>ताज़ा हिंदी ख़बरों के अलर्ट पाएं</div>
+        <div class='mj-push-sub'>ब्रेकिंग न्यूज़ और सरकारी योजना अपडेट्स सीधे पाएं।</div>
+      </div>
+    </div>
+    <div class='mj-push-actions'>
+      <button class='mj-push-deny' id='mj-push-no' type='button'>No Thanks</button>
+      <button class='mj-push-allow' id='mj-push-yes' type='button'>Allow</button>
+    </div>
+  </div>
+  <script type='text/javascript'>
+  //<![CDATA[
+  (function() {
+    var DB_URL = 'https://manthan-jankari-46c54-default-rtdb.asia-southeast1.firebasedatabase.app';
+    var FB_CFG = {
+      apiKey: 'AIzaSyCD4S_WKHZFxaMkEIT4Q5Inb5e-jr6O1co',
+      authDomain: 'manthan-jankari-46c54.firebaseapp.com',
+      databaseURL: DB_URL,
+      projectId: 'manthan-jankari-46c54',
+      storageBucket: 'manthan-jankari-46c54.firebasestorage.app',
+      messagingSenderId: '613224369601',
+      appId: '1:613224369601:web:7f5cb34fe8d43072477340'
+    };
+    var VAPID_KEY = 'BNQkn9Nl7Olnb6gmmibRe76JjG8RLJgV1NdAFlSHKJSyf5Mpcev_233SBryL_uZCeW6Q9tfim5O3GCuEfUktf8o';
+
+    function mjSlugFromUrl(u) {
+      return (u.split('#')[0].split('/').pop() || 'home').replace(/\.html$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
+    }
+    function loadAllViews() {
+      fetch(DB_URL + '/views.json').then(function(r) { return r.json(); }).then(function(data) {
+        if (!data || typeof data !== 'object') return;
+        document.querySelectorAll('.skt-view-count[data-mj-slug]').forEach(function(el) {
+          var s = el.getAttribute('data-mj-slug');
+          if (s && typeof data[s] === 'number') el.textContent = data[s];
+        });
+      }).catch(function() {});
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      loadAllViews();
+      var postMeta = document.getElementById('skt-post-meta');
+      if (postMeta && document.querySelector('.post-body')) {
+        var curSlug = mjSlugFromUrl(window.location.href);
+        var lsKey = 'mj_v_' + curSlug;
+        fetch(DB_URL + '/views/' + encodeURIComponent(curSlug) + '.json')
+          .then(function(r) { return r.json(); })
+          .then(function(val) {
+            var cur = (typeof val === 'number') ? val : 0;
+            if (!localStorage.getItem(lsKey)) {
+              var next = cur + 1;
+              fetch(DB_URL + '/views/' + encodeURIComponent(curSlug) + '.json', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(next)
+              }).then(function(r2) {
+                if (r2.ok) {
+                  localStorage.setItem(lsKey, '1');
+                  document.querySelectorAll('.skt-view-count[data-mj-slug="' + curSlug + '"]').forEach(function(el) { el.textContent = next; });
+                }
+              }).catch(function() {});
+            } else {
+              document.querySelectorAll('.skt-view-count[data-mj-slug="' + curSlug + '"]').forEach(function(el) { el.textContent = Math.max(1, cur); });
+            }
+          }).catch(function() {});
+      }
+
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+      if (Notification.permission === 'granted' || Notification.permission === 'denied') return;
+      if (localStorage.getItem('mj_push_opt') === 'denied') return;
+
+      var banner = document.getElementById('mj-push-banner');
+      var yesBtn = document.getElementById('mj-push-yes');
+      var noBtn = document.getElementById('mj-push-no');
+      if (!banner || !yesBtn || !noBtn) return;
+
+      setTimeout(function() { banner.style.display = 'flex'; }, 5000);
+
+      noBtn.addEventListener('click', function() {
+        localStorage.setItem('mj_push_opt', 'denied');
+        banner.style.display = 'none';
+      });
+
+      yesBtn.addEventListener('click', function() {
+        banner.style.display = 'none';
+        Notification.requestPermission().then(function(perm) {
+          if (perm !== 'granted') {
+            localStorage.setItem('mj_push_opt', 'denied');
+            return;
+          }
+          function loadScript(src) {
+            return new Promise(function(res, rej) {
+              var s = document.createElement('script');
+              s.src = src; s.onload = res; s.onerror = rej;
+              document.head.appendChild(s);
+            });
+          }
+          navigator.serviceWorker.register('/firebase-messaging-sw.js').then(function(reg) {
+            return loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js')
+              .then(function() { return loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js'); })
+              .then(function() {
+                if (!firebase.apps.length) firebase.initializeApp(FB_CFG);
+                return firebase.messaging().getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+              });
+          }).then(function(token) {
+            if (!token) return;
+            var tkId = token.replace(/[^a-zA-Z0-9_-]/g, '').slice(-36);
+            return fetch(DB_URL + '/fcm_tokens/' + tkId + '.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ token: token, updated_at: Date.now() })
+            });
+          }).catch(function() {});
+        });
+      });
+    });
+  })();
+  //]]>
+  </script>
 </body>
 </html>
