@@ -635,9 +635,51 @@ def _detect_real_person_candidates(text: str) -> list[str]:
 
 
 def _fetch_real_person_photo(person_name: str) -> Image.Image | None:
-    """Fetch a real photograph of a public figure from Wikipedia (enwiki -> hiwiki, with search fallback)."""
+    """Fetch a high-res, eye-catching photo of a public figure (Wikimedia Commons red-carpet/portrait -> Wikipedia)."""
     headers = {"User-Agent": "ManthanJankari/1.0 (editorial news thumbnail)"}
     is_hindi = bool(re.search(r"[\u0900-\u097F]", person_name or ""))
+
+    # 1. For English names, try Wikimedia Commons first for vibrant red-carpet/editorial portraits
+    if not is_hindi:
+        try:
+            cm = requests.get(
+                "https://commons.wikimedia.org/w/api.php",
+                params={
+                    "action": "query",
+                    "generator": "search",
+                    "gsrnamespace": 6,
+                    "gsrsearch": f'"{person_name}" (portrait OR fashion OR awards OR event OR film)',
+                    "gsrlimit": 6,
+                    "prop": "imageinfo",
+                    "iiprop": "url|size|mime",
+                    "iiurlwidth": 1200,
+                    "format": "json",
+                },
+                headers=headers,
+                timeout=12,
+            )
+            if cm.status_code == 200:
+                pages = list(((cm.json().get("query") or {}).get("pages") or {}).values())
+                for page in pages:
+                    title_low = (page.get("title") or "").lower()
+                    if any(bad in title_low for bad in ("signature", "logo", "stamp", "grave", "plaque", "book", "poster", ".svg")):
+                        continue
+                    info = (page.get("imageinfo") or [{}])[0]
+                    mime = (info.get("mime") or "").lower()
+                    if mime not in ("image/jpeg", "image/png", "image/webp"):
+                        continue
+                    img_url = info.get("thumburl") or info.get("url") or ""
+                    if not img_url:
+                        continue
+                    img_resp = requests.get(img_url, headers=headers, timeout=15)
+                    if img_resp.status_code == 200 and len(img_resp.content) > 12000:
+                        pil = Image.open(io.BytesIO(img_resp.content)).convert("RGB")
+                        if pil.width >= 450 and pil.height >= 350:
+                            print(f"[image_gen] Fetched editorial Commons photo for {person_name} ({pil.width}x{pil.height})")
+                            return pil
+        except Exception:
+            pass
+
     langs = ("hi", "en") if is_hindi else ("en", "hi")
     for lang in langs:
         try:

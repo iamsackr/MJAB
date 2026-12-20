@@ -467,7 +467,12 @@ Below are live trending topics right now:
 {formatted}
 {cat_hint}{recent_block}
 Pick the ONE topic with the highest potential to go viral on Google Discover AND rank in Google Search today.
-Prefer high-curiosity breaking stories with named public figures/celebrities/cricketers, clear numbers/dates/money/deadlines, or strong emotional/utility hooks for Indian readers over minor routine press releases.
+Optimize for what actually drives high Discover CTR across Indian audiences while staying 100% Google AdSense & Discover policy-safe:
+- Money, Career, Sarkari Yojana, Jobs & Finance: clear rupees/payouts, deadlines, direct benefit, or major policy shifts.
+- Sports, Cricket & Politics: high-stakes rivalries, big records, or major turning points.
+- Entertainment & Celebrities: high-curiosity reactions, viral moments, glamour/red-carpet appearances, or major releases.
+- Lifestyle, Beauty & Health: aspirational, practical, high-interest wellness or beauty trends.
+Prefer stories with a named public figure, clear numbers/dates, or a strong curiosity hook over dry routine press releases.
 
 Return valid JSON only with these exact keys:
 {{
