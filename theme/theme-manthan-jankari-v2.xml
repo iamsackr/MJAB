@@ -4279,7 +4279,15 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
       comment.innerHTML = '<i class="fa-regular fa-comments"></i> <span class="disqus-comment-count" data-skt-count="' + cached + '" data-disqus-url="' + cleanUrl + '">' + cached + '</span>';
       metaEl.appendChild(sep);
       metaEl.appendChild(comment);
-      if (showSave) metaEl.appendChild(makeSaveBtn(cleanUrl, title));
+      if (showSave) {
+        var viewSlug = (cleanUrl.split('#')[0].split('/').pop() || 'home').replace(/\.html$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
+        var viewEl = document.createElement('span');
+        viewEl.className = 'skt-view-count-wrap';
+        viewEl.title = 'Unique Readers';
+        viewEl.innerHTML = '<i class="fa-regular fa-eye"></i> <span class="skt-view-count" data-mj-slug="' + viewSlug + '">1</span>';
+        metaEl.appendChild(viewEl);
+        metaEl.appendChild(makeSaveBtn(cleanUrl, title));
+      }
       if (window.DISQUSWIDGETS) window.DISQUSWIDGETS.getCount({ reset: true });
     }
     function scanCards() {
