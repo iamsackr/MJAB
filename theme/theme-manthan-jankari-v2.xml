@@ -4698,7 +4698,9 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
               document.head.appendChild(s);
             });
           }
-          navigator.serviceWorker.register('/firebase-messaging-sw.js').then(function(reg) {
+          navigator.serviceWorker.register('/firebase-messaging-sw.js').then(function() {
+            return navigator.serviceWorker.ready;
+          }).then(function(reg) {
             return loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js')
               .then(function() { return loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js'); })
               .then(function() {
@@ -4713,7 +4715,7 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ token: token, updated_at: Date.now() })
             });
-          }).catch(function() {});
+          }).catch(function(err) { try { console.warn('[MJ Push]', err); } catch(e) {} });
         });
       });
     });
