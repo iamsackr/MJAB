@@ -161,6 +161,7 @@ def _finalize_and_publish(
                     platform=chosen_plan.get("platform", "general"),
                     out_dir=_IMAGES_DIR,
                     title=title,
+                    source_url=chosen_plan.get("source_url") or "",
                 )
                 break
             except Exception as img_exc:
