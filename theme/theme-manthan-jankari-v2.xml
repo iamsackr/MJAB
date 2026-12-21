@@ -1548,9 +1548,9 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
   </nav>
 
   <b:if cond='data:view.isHomepage'>
-    <section class='hero' id='home-hero' style='padding: 22px 20px 14px; text-align: left; max-width: 1200px; margin: 0 auto; background: transparent;'>
-      <h1 id='dynamic-title' style='font-size: 1.55rem; justify-content: flex-start; margin-bottom: 4px; color: #1e3a8a;'>मंथन जानकारी &#8212; ताज़ा हिंदी ख़बरें</h1>
-      <p id='dynamic-desc' style='font-size: 0.92rem; margin: 0; color: var(--text-muted);'>फाइनेंस, सरकारी योजना, ऑटो, टेक, क्रिकेट, मनोरंजन और शिक्षा की सबसे तेज़ व भरोसेमंद अपडेट्स।</p>
+    <section class='hero' id='home-hero' style='padding: 22px 20px 14px; text-align: center; max-width: 1200px; margin: 0 auto; background: transparent;'>
+      <h1 id='dynamic-title' style='font-size: 1.55rem; justify-content: center; text-align: center; margin-bottom: 4px; color: #1e3a8a;'>मंथन जानकारी &#8212; ताज़ा हिंदी ख़बरें</h1>
+      <p id='dynamic-desc' style='font-size: 0.92rem; margin: 0 auto; color: var(--text-muted);'>फाइनेंस, सरकारी योजना, ऑटो, टेक, क्रिकेट, मनोरंजन और शिक्षा की सबसे तेज़ व भरोसेमंद अपडेट्स।</p>
     </section>
   <b:else/>
     <section class='hero' id='tool-hero' style='display:none;'>
