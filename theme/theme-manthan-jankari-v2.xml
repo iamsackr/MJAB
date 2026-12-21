@@ -75,10 +75,10 @@
   </script>
 
   <b:if cond='!data:view.isPost'>
-    <meta content='https://cdn.jsdelivr.net/gh/iamsackr/SKT@main/assets/logo-512.png' property='og:image'/>
+    <meta content='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhaiCu_4Ld9f1E_DDV66thZPm3REjL3HBWQIbwCP1QZAO8m_NP06EuU2MZqtiLgAoCN_de1qZEwJXQWxcJ9NqNtp3K2Y3XCjMObxTXHtAvttb0QUG-TrkZz2Itvv6G815OTWoL5c6dh2jPDsRWSYV278rhi-A9-X5O7dnu3Tr0aCYhJ9OAKihHWY5390DU/s1600/image.png' property='og:image'/>
     <meta content='512' property='og:image:width'/>
     <meta content='512' property='og:image:height'/>
-    <meta content='https://cdn.jsdelivr.net/gh/iamsackr/SKT@main/assets/logo-512.png' name='twitter:image'/>
+    <meta content='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhaiCu_4Ld9f1E_DDV66thZPm3REjL3HBWQIbwCP1QZAO8m_NP06EuU2MZqtiLgAoCN_de1qZEwJXQWxcJ9NqNtp3K2Y3XCjMObxTXHtAvttb0QUG-TrkZz2Itvv6G815OTWoL5c6dh2jPDsRWSYV278rhi-A9-X5O7dnu3Tr0aCYhJ9OAKihHWY5390DU/s1600/image.png' name='twitter:image'/>
     <meta content='summary' name='twitter:card'/>
     <meta content='website' property='og:type'/>
     <meta expr:content='data:view.title' property='og:title'/>
@@ -2288,7 +2288,7 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
           <li><a href='https://www.manthanjankari.com/p/cookie-policy.html'>Cookie Policy</a></li>
           <li><a href='https://www.manthanjankari.com/p/disclaimer.html'>Disclaimer</a></li>
           <li><a href='https://www.manthanjankari.com/p/terms-of-service.html'>Terms of Use</a></li>
-          <li><a href='https://www.manthanjankari.com/sitemap.xml'>Sitemap</a></li>
+          <li><a href='https://www.manthanjankari.com/p/sitemap.html'>Sitemap</a></li>
         </ul>
       </div>
     </div>]]></b:widget-setting>
