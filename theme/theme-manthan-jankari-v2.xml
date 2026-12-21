@@ -3481,10 +3481,6 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
             var entries = (data.feed && data.feed.entry) ? data.feed.entry : [];
             homeCache['all'] = entries;
             renderHomeLatest(entries);
-                var ttl = (e.title && e.title.$t) ? e.title.$t.replace(/</g, '&lt;') : '';
-                return (lnk && lnk.href && ttl) ? '<a href="' + lnk.href + '">' + ttl + '</a>' : '';
-              }).filter(Boolean).join('');
-            }
             var now = Date.now();
             var featWrap = document.getElementById('skt-home-featured-wrap');
             if (featWrap && entries.length > 0) {
