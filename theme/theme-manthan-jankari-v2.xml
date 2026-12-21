@@ -1388,6 +1388,28 @@
       padding: 0 !important;
       line-height: 1 !important;
     }
+
+    /* Remove Mobile Tap Highlight Flash & Add Smooth Burger Icon Animation */
+    .menu-toggle, .menu-toggle *, .mobile-menu-close button {
+      -webkit-tap-highlight-color: transparent !important;
+      outline: none !important;
+      user-select: none;
+    }
+    .menu-toggle {
+      background: transparent !important;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease !important;
+    }
+    .menu-toggle:active {
+      transform: scale(0.86) rotate(10deg) !important;
+      background: transparent !important;
+    }
+    .menu-toggle i {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      display: inline-block;
+    }
+    #mobile-toggle:checked ~ .menu-toggle i {
+      transform: rotate(90deg) scale(1.06);
+    }
   ]]></b:skin>
   
   <script type='text/javascript'>
