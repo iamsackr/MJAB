@@ -5,3 +5,4 @@ $ORIGIN manthanjankari.com.
 @	300	IN	A	216.239.38.21
 www	300	IN	CNAME	ghs.google.com.
 en	300	IN	CNAME	ghs.google.com.
+g4wkxo6fhdp2	300	IN	CNAME	gv-i23aaazke67gfd.dv.googlehosted.com.
