@@ -1370,6 +1370,24 @@
       overflow: hidden !important;
       overscroll-behavior: none !important;
     }
+
+    /* Center Header Logo & Wordmark Vertically */
+    .nav-container { align-items: center !important; }
+    .header-section, #site-header-widget, #site-header-widget .widget, #site-header-widget .widget-content {
+      margin: 0 !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      height: 100% !important;
+      line-height: 1 !important;
+    }
+    .nav-brand {
+      display: inline-flex !important;
+      align-items: center !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      line-height: 1 !important;
+    }
   ]]></b:skin>
   
   <script type='text/javascript'>
