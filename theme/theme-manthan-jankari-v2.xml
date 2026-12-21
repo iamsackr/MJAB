@@ -1832,11 +1832,19 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
                  <h3 style='color: var(--text-main); font-size: 1.3rem; font-weight: 700; margin: 0 0 12px 0;'>Latest Articles</h3>
                  <div class='skt-cat-bar' data-target='skt-latest-24h-grid'>
                    <button class='skt-cat-pill active' data-filter='all' type='button'>सभी ख़बरें</button>
+                   <button class='skt-cat-pill' data-filter='India' type='button'>समाचार</button>
                    <button class='skt-cat-pill' data-filter='Finance' type='button'>फाइनेंस</button>
-                   <button class='skt-cat-pill' data-filter='Sarkari Yojana' type='button'>सरकारी योजना</button>
+                   <button class='skt-cat-pill' data-filter='Gold Silver' type='button'>सोना-चांदी</button>
+                   <button class='skt-cat-pill' data-filter='Sarkari Yojana' type='button'>सरकारी योजनाएं</button>
+                   <button class='skt-cat-pill' data-filter='Jobs' type='button'>नौकरियां</button>
+                   <button class='skt-cat-pill' data-filter='Education' type='button'>शिक्षा</button>
                    <button class='skt-cat-pill' data-filter='Auto' type='button'>ऑटो</button>
                    <button class='skt-cat-pill' data-filter='Tech' type='button'>टेक</button>
-                   <button class='skt-cat-pill' data-filter='Cricket' type='button'>क्रिकेट</button>
+                   <button class='skt-cat-pill' data-filter='Cricket' type='button'>खेल / क्रिकेट</button>
+                   <button class='skt-cat-pill' data-filter='Entertainment' type='button'>मनोरंजन</button>
+                   <button class='skt-cat-pill' data-filter='Lifestyle' type='button'>लाइफस्टाइल</button>
+                   <button class='skt-cat-pill' data-filter='Health' type='button'>हेल्थ</button>
+                   <button class='skt-cat-pill' data-filter='Festival' type='button'>त्योहार</button>
                  </div>
                  <div class='skt-compact-grid' id='skt-latest-24h-grid'/>
                </div>
@@ -1844,11 +1852,19 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
                  <h3 style='color: var(--text-main); font-size: 1.3rem; font-weight: 700; margin: 0 0 12px 0;'>Trending Articles</h3>
                  <div class='skt-cat-bar' data-target='skt-trending-7d-grid'>
                    <button class='skt-cat-pill active' data-filter='all' type='button'>सभी ख़बरें</button>
+                   <button class='skt-cat-pill' data-filter='India' type='button'>समाचार</button>
                    <button class='skt-cat-pill' data-filter='Finance' type='button'>फाइनेंस</button>
-                   <button class='skt-cat-pill' data-filter='Sarkari Yojana' type='button'>सरकारी योजना</button>
+                   <button class='skt-cat-pill' data-filter='Gold Silver' type='button'>सोना-चांदी</button>
+                   <button class='skt-cat-pill' data-filter='Sarkari Yojana' type='button'>सरकारी योजनाएं</button>
+                   <button class='skt-cat-pill' data-filter='Jobs' type='button'>नौकरियां</button>
+                   <button class='skt-cat-pill' data-filter='Education' type='button'>शिक्षा</button>
                    <button class='skt-cat-pill' data-filter='Auto' type='button'>ऑटो</button>
                    <button class='skt-cat-pill' data-filter='Tech' type='button'>टेक</button>
-                   <button class='skt-cat-pill' data-filter='Cricket' type='button'>क्रिकेट</button>
+                   <button class='skt-cat-pill' data-filter='Cricket' type='button'>खेल / क्रिकेट</button>
+                   <button class='skt-cat-pill' data-filter='Entertainment' type='button'>मनोरंजन</button>
+                   <button class='skt-cat-pill' data-filter='Lifestyle' type='button'>लाइफस्टाइल</button>
+                   <button class='skt-cat-pill' data-filter='Health' type='button'>हेल्थ</button>
+                   <button class='skt-cat-pill' data-filter='Festival' type='button'>त्योहार</button>
                  </div>
                  <div class='skt-compact-grid' id='skt-trending-7d-grid'/>
                </div>
