@@ -1173,10 +1173,8 @@ def write_humanized_article(topic_plan: dict, recent_formats=None, recent_summar
         .replace("&#8212;", ", ")
     )
     html = _clean_body_html(html)
-    if _source_word_count(source_text) < 400:
-        html = _trim_html_to_words(html, 340)
-    elif _source_word_count(source_text) < _THIN_SOURCE_WORDS:
-        html = _trim_html_to_words(html, 450)
+    if _source_word_count(source_text) < _THIN_SOURCE_WORDS:
+        html = _trim_html_to_words(html, 580)
 
     # Strip any trailing news-article Source: line; only append official primary statement if found.
     html = re.sub(
@@ -1243,20 +1241,20 @@ def rewrite_to_pass_gate(article: dict, reasons: List[str], pass_no: int = 1) ->
 
     reference_words = _source_word_count(reference)
     thin_source = reference_words < _THIN_SOURCE_WORDS
-    thin_target = "240-330" if reference_words < 400 else "320-440"
+    min_target = max(360, min(460, int(reference_words * 0.90))) if reference_words > 0 else 400
+    thin_target = f"{min_target}-{min_target + 140}"
     needs_expand = any("too short" in r.lower() for r in (reasons or []))
     padded = any("padded" in r.lower() for r in (reasons or []))
     if padded and thin_source:
         length_rule = (
-            f"- SHORTEN the article to {thin_target} words. Delete invented "
+            f"- Keep the article tight at {thin_target} words. Delete invented "
             "timelines, advice sections, generic significance paragraphs and "
-            "every restated fact. Shorter is the fix, not rewording."
+            "every restated fact."
         )
     elif needs_expand and thin_source:
         length_rule = (
-            f"- Expand only to {thin_target} words using supported detail "
-            "already in the reference. A thin source means a short article; "
-            "never pad it with repeated facts or invented context."
+            f"- Expand the article to at least {min_target} words (aim for {thin_target} words) "
+            "using supported detail already in the reference. Never pad with invented context."
         )
     elif needs_expand:
         length_rule = "- Expand the article to 550-750 words by adding concrete background, context, and practical implications supported by the reference."
@@ -1357,7 +1355,7 @@ Return only the revised HTML body, without markdown fences or commentary."""
         rewritten = _clean_body_html(rewritten)
         if thin_source:
             rewritten = _trim_html_to_words(
-                rewritten, 340 if reference_words < 400 else 450
+                rewritten, 580
             )
         rewritten = _ensure_intro_paragraph(
             rewritten,
