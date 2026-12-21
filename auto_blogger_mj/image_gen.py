@@ -895,7 +895,48 @@ def _apply_original_editorial_edits(img: Image.Image, seed_key: str) -> Image.Im
     return edited
 
 
-def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path, title: str = "") -> Path:
+
+def _fetch_source_article_image(source_url: str) -> Image.Image | None:
+    """Extract the real event/news photograph (og:image / twitter:image) from the source article."""
+    url = (source_url or "").strip()
+    if not url or "trends.google.com" in url or "news.google.com" in url:
+        return None
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    }
+    try:
+        resp = requests.get(url, headers=headers, timeout=15)
+        if resp.status_code != 200:
+            return None
+        html_txt = resp.text[:150000]
+        patterns = [
+            r'<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']',
+            r'<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']',
+            r'<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']',
+            r'<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']',
+        ]
+        cand_urls: list[str] = []
+        for pat in patterns:
+            for m in re.finditer(pat, html_txt, re.IGNORECASE):
+                u = m.group(1).strip().replace("&amp;", "&")
+                if u.startswith("http") and u not in cand_urls:
+                    cand_urls.append(u)
+        for img_u in cand_urls:
+            low = img_u.lower()
+            if any(bad in low for bad in ("logo", "favicon", "default", "placeholder", "avatar", ".svg")):
+                continue
+            r = requests.get(img_u, headers=headers, timeout=20)
+            if r.status_code == 200 and len(r.content) > 15000:
+                pil = Image.open(io.BytesIO(r.content)).convert("RGB")
+                if pil.width >= 500 and pil.height >= 280:
+                    print(f"[image_gen] Fetched real event photo from source ({pil.width}x{pil.height}): {img_u[:80]}")
+                    return pil
+    except Exception as exc:
+        print(f"[image_gen] Source article image fetch skipped: {exc}")
+    return None
+
+
+def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path, title: str = "", source_url: str = "") -> Path:
     """Generate and save a 1200x675 JPEG image, returning its local file path.
 
     Fails closed: raises RuntimeError if no real story-specific AI image can be
@@ -904,8 +945,10 @@ def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{slug}.jpg"
 
-    # Tier 0: Exact-moment photo OR person + scene blend when a person is named
+    # Tier 0A: Exact-moment photo OR person + scene blend when a person is named (NO AI fallback)
     person_candidates = _detect_real_person_candidates(f"{title} {prompt}")
+    is_real_event_source = bool(source_url and "trends.google.com" not in source_url and "news.google.com" not in source_url)
+
     if person_candidates and title:
         moment_pil = _fetch_bing_photo(title, min_w=650, min_h=360)
         if moment_pil is not None:
@@ -928,6 +971,23 @@ def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path
                 mode = "person+scene blend" if scene_pil is not None else "real person"
                 print(f"[image_gen] Saved original-edited {mode} image for {person_name}: {out_path.name}")
                 return out_path
+
+    # Tier 0B: Real event / news photo from source_url (og:image) or Bing news photo (NO AI fallback)
+    if is_real_event_source or person_candidates:
+        event_pil = _fetch_source_article_image(source_url) or (_fetch_bing_photo(title, min_w=600, min_h=340) if title else None)
+        if event_pil is not None:
+            img = _compose_person_discover_1200x675(event_pil) if person_candidates else _fit_discover_1200x675(event_pil)
+            img = _apply_original_editorial_edits(img, slug)
+            if _is_meaningful_image(img):
+                img.save(out_path, format="JPEG", quality=95, subsampling=0, optimize=True)
+                print(f"[image_gen] Saved original-edited real event photo: {out_path.name}")
+                return out_path
+
+    # Non-negotiable: NEVER generate AI images for real-person or real-event news stories
+    if person_candidates:
+        raise RuntimeError(f"Real person photo required for {person_candidates[0]}; refusing AI-generated image.")
+    if is_real_event_source:
+        raise RuntimeError("Real event photo required from source article; refusing AI-generated image.")
 
     img_bytes = None
     full_prompt = _build_rich_visual_prompt(prompt, title, platform)
