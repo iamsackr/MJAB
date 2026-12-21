@@ -528,18 +528,18 @@ def main() -> None:
     # published mix stays at 30/25/20/15/10 even when a fallback category
     # had to be used in an earlier run.
     category_mix = {
-        "India": 10,
-        "Finance": 10,
-        "Gold Silver": 8,
-        "Sarkari Yojana": 12,
-        "Jobs": 8,
+        "India": 4,
+        "Finance": 12,
+        "Gold Silver": 10,
+        "Sarkari Yojana": 14,
+        "Jobs": 10,
         "Education": 7,
-        "Auto": 8,
-        "Tech": 8,
-        "Cricket": 8,
-        "Entertainment": 8,
+        "Auto": 10,
+        "Tech": 10,
+        "Cricket": 9,
+        "Entertainment": 10,
         "Lifestyle": 5,
-        "Health": 4,
+        "Health": 5,
         "Festival": 4,
     }
     ist = dt.timezone(dt.timedelta(hours=5, minutes=30))

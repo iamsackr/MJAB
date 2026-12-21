@@ -54,11 +54,24 @@ def _clean_html_text(raw: str) -> str:
     return re.sub(r"<[^>]+>", " ", raw or "").strip()
 
 
+_POLITICS_PENALTY_RE = re.compile(
+    r"(चुनाव|रैली|संसद|भाजपा|बीजेपी|कांग्रेस|सपा|विधायक|सांसद|लोकसभा|विधानसभा|मुख्यमंत्री|प्रधानमंत्री|bjp|congress|election|rally|parliament)",
+    re.IGNORECASE,
+)
+
+
+def _politics_penalty(text: str) -> int:
+    return -6 if _POLITICS_PENALTY_RE.search(text or "") else 0
+
+
 def fetch_direct_tech_rss() -> List[TrendCandidate]:
     """Fetch direct publisher RSS/Atom feeds with real, crawlable article URLs."""
     items: List[TrendCandidate] = []
     atom_ns = "{http://www.w3.org/2005/Atom}"
     for feed_url in DIRECT_TECH_RSS_FEEDS:
+        is_utility_first = any(h in feed_url for h in ("informalnewz.com", "timesbull.com"))
+        max_items = 20 if is_utility_first else 10
+        base_score = 9 if is_utility_first else 7
         try:
             resp = requests.get(feed_url, headers=_HEADERS, timeout=20)
             resp.raise_for_status()
@@ -66,7 +79,7 @@ def fetch_direct_tech_rss() -> List[TrendCandidate]:
             # Standard RSS 2.0
             rss_items = root.findall("./channel/item")
             if rss_items:
-                for item in rss_items[:8]:
+                for item in rss_items[:max_items]:
                     title = (item.findtext("title") or "").strip()
                     link = (item.findtext("link") or "").strip()
                     pub = (item.findtext("pubDate") or "").strip()
@@ -79,12 +92,12 @@ def fetch_direct_tech_rss() -> List[TrendCandidate]:
                                 source=feed_url.split("/")[2],
                                 summary=desc[:400],
                                 published=pub,
-                                score=7,
+                                score=base_score + _politics_penalty(f"{title} {desc}"),
                             )
                         )
             else:
                 # Atom feed (e.g. The Verge)
-                for entry in root.findall(f"{atom_ns}entry")[:8]:
+                for entry in root.findall(f"{atom_ns}entry")[:max_items]:
                     title = (entry.findtext(f"{atom_ns}title") or "").strip()
                     link_el = entry.find(f"{atom_ns}link")
                     link = link_el.attrib.get("href", "").strip() if link_el is not None else ""
@@ -98,7 +111,7 @@ def fetch_direct_tech_rss() -> List[TrendCandidate]:
                                 source=feed_url.split("/")[2],
                                 summary=desc[:400],
                                 published=pub,
-                                score=7,
+                                score=base_score + _politics_penalty(f"{title} {desc}"),
                             )
                         )
         except Exception as exc:

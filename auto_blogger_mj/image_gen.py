@@ -992,8 +992,62 @@ def _try_gemini_clean_image(src_pil: Image.Image, model: str, api_key: str) -> b
     return None
 
 
-def _clean_source_thumbnail(src_pil: Image.Image, slug: str) -> Image.Image:
-    """Remove source media logos/watermarks/tickers and enhance the event photo cleanly."""
+def _add_related_inset_overlay(
+    base_img: Image.Image,
+    title: str,
+    prompt: str,
+    source_host: str = "",
+) -> Image.Image:
+    """Composite a clean related secondary photo onto the bottom-right corner to make the event thumbnail original."""
+    exclude_domains = [source_host] if source_host and "news.google.com" not in source_host else None
+    raw_query = re.sub(r"[\u0900-\u097F]+", " ", f"{prompt} {title}").strip()
+    query = " ".join(raw_query.split()[:8]) or (title or prompt)
+    inset_pil = _fetch_bing_photo(query, min_w=360, min_h=220, exclude_domains=exclude_domains)
+    if inset_pil is None:
+        return base_img
+
+    target_w, target_h = base_img.size
+    inset_w, inset_h = 276, 172
+    # Center-crop & resize secondary photo cleanly
+    iw, ih = inset_pil.size
+    scale = max(inset_w / max(1, iw), inset_h / max(1, ih))
+    resized = inset_pil.convert("RGB").resize((max(1, int(iw * scale)), max(1, int(ih * scale))), Image.Resampling.LANCZOS)
+    cx, cy = (resized.width - inset_w) // 2, (resized.height - inset_h) // 2
+    card = resized.crop((cx, cy, cx + inset_w, cy + inset_h)).convert("RGBA")
+
+    radius = 16
+    mask = Image.new("L", (inset_w, inset_h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, inset_w, inset_h], radius=radius, fill=255)
+
+    x = target_w - inset_w - 28
+    y = target_h - inset_h - 24
+
+    base_rgba = base_img.convert("RGBA")
+    shadow = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle(
+        [x + 5, y + 7, x + inset_w + 5, y + inset_h + 7], radius=radius, fill=(0, 0, 0, 150)
+    )
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=10))
+    base_rgba = Image.alpha_composite(base_rgba, shadow)
+
+    border = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
+    ImageDraw.Draw(border).rounded_rectangle(
+        [x - 3, y - 3, x + inset_w + 3, y + inset_h + 3], radius=radius + 2, fill=(255, 255, 255, 235)
+    )
+    base_rgba = Image.alpha_composite(base_rgba, border)
+    base_rgba.paste(card, (x, y), mask)
+    print("[image_gen] Composited related secondary photo inset over source event thumbnail.")
+    return base_rgba.convert("RGB")
+
+
+def _clean_source_thumbnail(
+    src_pil: Image.Image,
+    slug: str,
+    title: str = "",
+    prompt: str = "",
+    source_host: str = "",
+) -> Image.Image:
+    """Remove source media logos/watermarks/tickers, add related secondary visual, and enhance cleanly."""
     cleaned_pil = None
     try:
         api_key = get_api_key()
@@ -1024,6 +1078,7 @@ def _clean_source_thumbnail(src_pil: Image.Image, slug: str) -> Image.Image:
         print("[image_gen] Applied margin-trim + editorial clean to source event photo.")
 
     img = _fit_discover_1200x675(cleaned_pil)
+    img = _add_related_inset_overlay(img, title=title, prompt=prompt, source_host=source_host)
     return _apply_original_editorial_edits(img, slug)
 
 
@@ -1054,7 +1109,13 @@ def generate_discover_image(
     if source_url and ((category or "").strip().lower() in event_categories or not category):
         src_pil = _fetch_source_article_image(source_url)
         if src_pil is not None:
-            img = _clean_source_thumbnail(src_pil, slug)
+            img = _clean_source_thumbnail(
+                src_pil,
+                slug,
+                title=title,
+                prompt=prompt,
+                source_host=source_host,
+            )
             if _is_meaningful_image(img):
                 img.save(out_path, format="JPEG", quality=95, subsampling=0, optimize=True)
                 print(f"[image_gen] Saved cleaned source event thumbnail ({category or 'news'}): {out_path.name}")

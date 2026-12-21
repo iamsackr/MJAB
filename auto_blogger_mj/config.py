@@ -58,16 +58,22 @@ NICHE_KEYWORDS = [
     "क्रिकेट", "बाइक", "कार", "स्कूटर", "फिल्म", "पेट्रोल", "किसान", "राशिफल", "मोबाइल", "रिचार्ज",
 ]
 
-# Direct Hindi News & Niche RSS feeds (real publisher URLs with full readable source text)
+# Direct Hindi Utility, Sarkari Yojana & Niche RSS feeds (real publisher URLs, low politics)
 DIRECT_TECH_RSS_FEEDS = [
-    "https://www.aajtak.in/rssfeeds/?id=home",
-    "https://www.abplive.com/home/feed",
-    "https://www.amarujala.com/rss/breaking-news.xml",
+    "https://hindi.informalnewz.com/feed/",
+    "https://hindi.timesbull.com/feed/",
+    "https://www.abplive.com/business/feed",
+    "https://www.abplive.com/auto/feed",
+    "https://www.abplive.com/technology/feed",
+    "https://www.abplive.com/entertainment/feed",
+    "https://www.abplive.com/sports/cricket/feed",
+    "https://www.abplive.com/education/feed",
+    "https://www.abplive.com/lifestyle/health/feed",
 ]
 
-# Targeted Google News RSS feeds (Hindi India) covering all 8 high-reach Discover categories
+# Targeted Google News RSS feeds (Hindi India) covering all high-reach Discover categories
 GOOGLE_NEWS_RSS_FEEDS = [
-    "https://news.google.com/rss/search?q=India+breaking+news+OR+bharat+khabar+OR+PM+Modi+OR+weather+alert&hl=hi&gl=IN&ceid=IN:hi",
+    "https://news.google.com/rss/search?q=India+utility+news+OR+weather+alert+OR+railway+train+update+OR+toll+rule&hl=hi&gl=IN&ceid=IN:hi",
     "https://news.google.com/rss/search?q=aaj+ka+sona+chandi+bhav+OR+gold+silver+rate+today+India&hl=hi&gl=IN&ceid=IN:hi",
     "https://news.google.com/rss/search?q=health+tips+hindi+OR+bimari+ilaj+OR+yoga+diet+tips&hl=hi&gl=IN&ceid=IN:hi",
     "https://news.google.com/rss/search?q=festival+date+muhurat+OR+ekadashi+purnima+holi+diwali+navratri+rashifal&hl=hi&gl=IN&ceid=IN:hi",
