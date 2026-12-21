@@ -372,86 +372,26 @@ def find_all_sources(
     category: str = "",
     format_name: str = "",
 ) -> list[dict[str, str]]:
-    """Collect news agency/outlet, in-post cited links, and official brand X/YouTube sources."""
-    sources: list[dict[str, str]] = []
-    seen_urls: set[str] = set()
-    seen_labels: set[str] = set()
-
-    def _add(url: str, label: str) -> None:
-        clean_label = re.sub(r"\s+", " ", (label or "")).strip()
-        if not clean_label:
-            return
-        clean_url = (url or "").strip()
-        norm_url = clean_url.lower().rstrip("/")
-        norm_lbl = clean_label.lower()
-        if norm_url and norm_url in seen_urls:
-            return
-        if norm_lbl in seen_labels:
-            return
-        if norm_url:
-            seen_urls.add(norm_url)
-        seen_labels.add(norm_lbl)
-        sources.append({"url": clean_url, "label": clean_label})
-
+    """Return at most one clean primary source for attribution."""
     evergreen_tips = _is_evergreen_tips_post(topic, category=category, format_name=format_name)
+    if evergreen_tips:
+        return []
 
-    # 1. News agency / originating outlet (skip for evergreen health/lifestyle tips & recipes)
-    if not evergreen_tips:
-        outlet_label = _outlet_label_from_url(source_url, fallback_name=source_name)
-        if outlet_label:
-            _add(source_url, outlet_label)
+    # 1. Prefer a single official primary announcement if available, else the originating outlet
+    official_u, official_lbl = find_official_primary_source(topic, source_url=source_url)
+    if official_u and official_lbl:
+        return [{"url": official_u.strip(), "label": re.sub(r"\s+", " ", official_lbl).strip()}]
 
-    # 1b. Wire agency explicitly credited inside the article (PTI, ANI, Reuters, etc.)
-    for agency in _detect_mentioned_agencies(source_text):
-        if agency.lower() not in seen_labels:
-            _add("", agency)
+    outlet_label = _outlet_label_from_url(source_url, fallback_name=source_name)
+    if outlet_label:
+        return [{"url": (source_url or "").strip(), "label": re.sub(r"\s+", " ", outlet_label).strip()}]
 
-    # 2. Sources mentioned / linked inside the source post itself
-    page_html = ""
-    if source_url and "news.google.com" not in source_url:
-        try:
-            resp = requests.get(source_url, headers=_HEADERS, timeout=12)
-            if resp.status_code == 200:
-                page_html = resp.text
-        except Exception:
-            page_html = ""
-    if page_html:
-        for cited_u, cited_lbl in _extract_cited_sources_from_html(page_html, source_url, limit=3):
-            if evergreen_tips and not any(g in cited_u.lower() for g in (".gov", "who.int", "icmr.", "aiims.")):
-                continue
-            _add(cited_u, cited_lbl)
+    # 2. Fallback to a single explicitly credited wire agency if no URL is available
+    agencies = _detect_mentioned_agencies(source_text)
+    if agencies:
+        return [{"url": "", "label": agencies[0]}]
 
-    # 3. Official primary announcement (only when source attribution is required)
-    if not evergreen_tips:
-        official_u, official_lbl = find_official_primary_source(topic, source_url=source_url)
-        if official_u and official_lbl:
-            _add(official_u, official_lbl)
-
-    # 4. Brand / company official X and YouTube sources (add both if available)
-    brand = _detect_official_brand(topic) or _detect_official_brand((source_text or "")[:600])
-    if brand:
-        handle, brand_name = brand
-        # 4a. Official X post (or verified brand X profile)
-        tweet_url = None
-        if page_html:
-            m_tw = re.search(rf"https?://(?:x|twitter)\.com/({re.escape(handle)})/status/(\d+)", page_html, re.I)
-            if m_tw:
-                tweet_url = f"https://x.com/{m_tw.group(1)}/status/{m_tw.group(2)}"
-        if not tweet_url:
-            gs_tw = _find_tweet_via_gemini_search(topic, handle=handle)
-            if gs_tw:
-                tweet_url = gs_tw.replace("https://twitter.com/", "https://x.com/")
-        if tweet_url:
-            _add(tweet_url, f"{brand_name} on X")
-        else:
-            _add(f"https://x.com/{handle}", f"{brand_name} Official (X)")
-
-        # 4b. Official YouTube video if available
-        yt_id = find_official_youtube_id(topic, source_url=source_url)
-        if yt_id:
-            _add(f"https://www.youtube.com/watch?v={yt_id}", f"{brand_name} on YouTube")
-
-    return sources
+    return []
 
 
 def _extract_from_source_page(source_url: str) -> tuple[str | None, str | None]:

@@ -62,8 +62,9 @@ WRITING:
   Hindi news reporter. Title, headings, summary and body must all be in Hindi.
   Keep names of people, companies, schemes and products in their common form.
   Numbers, dates and prices must match the source exactly.
-- Build an original explanation; do not mechanically paraphrase source sentences
-  or follow the source article's paragraph sequence.
+- Write original, natural prose; do not mechanically paraphrase or copy source
+  sentences verbatim. Depending on the selected format, you may reorganize
+  around the reader's question or follow the source article's natural flow.
 - Vary sentence and paragraph length according to the information.
 - Explain technical terms when readers need the explanation.
 - Every paragraph must add a fact, context, implication or useful explanation.
@@ -88,9 +89,10 @@ Never mislead, exaggerate, hide the subject, or promise an answer the article
 does not deliver. The headline is a promise and the article must fulfill it.
 
 STRUCTURE:
-There is no universal template. Use the format selected for this story, but
-adapt it when the subject needs a different structure. Do not force highlights,
-FAQs, tables, lists, headings or conclusions into every article.
+There is no universal template. Use the format selected for this story, and
+match the structure to the topic. Many posts should use only clean paragraphs
+with no headings, no lists, and no summary box. Never force highlights,
+summary boxes, FAQs, tables, lists, headings, or conclusions into every article.
 
 IMAGES:
 The hero-image prompt must describe the exact scenario in the headline in English.
@@ -109,16 +111,26 @@ large on a screen or sign.
 Return only the format requested by the drafting prompt.
 """
 
-# Topic-specific formats. Selection is intent-led in _choose_format(), not purely random.
+# Topic-specific formats. Selection is intent-led and varied in _choose_format().
 _FORMATS = [
     {
+        "name": "narrative paragraphs",
+        "brief": "A clean, flowing article written purely in 5-9 well-crafted paragraphs. Do NOT use any H2/H3 headings, bullet lists, or summary boxes. Tell the story naturally from the main development to its context and details.",
+        "words": (440, 720),
+    },
+    {
+        "name": "source-matched structure",
+        "brief": "Follow the natural structure and flow of the source article. If the source tells the story in straight paragraphs, write in straight paragraphs without forcing headings; only use headings or a list if the source's topic genuinely calls for them. Do not include a summary box.",
+        "words": (450, 780),
+    },
+    {
         "name": "straight news brief",
-        "brief": "A concise news-desk report. Lead with the confirmed development, attribute it, explain its immediate significance and state the important unknowns. Use 4-7 strong paragraphs and no headings or lists.",
-        "words": (450, 620),
+        "brief": "A concise news-desk report. Lead with the confirmed development, attribute it, explain its immediate significance and state the important unknowns. Use 4-7 strong paragraphs and no headings, lists, or summary box.",
+        "words": (430, 620),
     },
     {
         "name": "news report",
-        "brief": "A focused report with a strong opening and a small number of story-specific H2 headings only where they improve navigation. Explain what happened, who confirmed it, and what changes.",
+        "brief": "A focused report with a strong opening and at most 1-3 story-specific H2 headings only where they genuinely improve navigation (or none if the story reads better as paragraphs). Explain what happened, who confirmed it, and what changes.",
         "words": (450, 750),
     },
     {
@@ -640,11 +652,7 @@ def _source_line(source_url_or_list, source_title: str = "") -> str:
 _SUMMARY_FORMATS = {
     "deep news report",
     "detailed explainer",
-    "practical guide",
-    "feature breakdown",
     "comparison analysis",
-    "industry analysis",
-    "myth versus fact",
 }
 _SUMMARY_LABELS = [
     "Quick takeaway",
@@ -656,7 +664,7 @@ _SUMMARY_LABELS = [
 
 
 _THIN_SOURCE_WORDS = 700
-_SUMMARY_MIN_SOURCE_WORDS = 900
+_SUMMARY_MIN_SOURCE_WORDS = 950
 
 
 def _source_word_count(source_text: str) -> int:
@@ -664,29 +672,33 @@ def _source_word_count(source_text: str) -> int:
 
 
 def _fit_format_to_source(fmt: dict, source_text: str) -> dict:
-    """Match article length to the evidence available while keeping AdSense-grade depth."""
+    """Match article length to the evidence available while keeping natural structure."""
     words = _source_word_count(source_text)
     if words < _THIN_SOURCE_WORDS:
-        report = next(item for item in _FORMATS if item["name"] == "news report")
-        return {**report, "words": (440, 620)}
+        if fmt["name"] in ("straight news brief", "narrative paragraphs", "source-matched structure"):
+            return {**fmt, "words": (430, 620)}
+        brief = next(item for item in _FORMATS if item["name"] == "straight news brief")
+        return {**brief, "words": (430, 620)}
     fitted = dict(fmt)
     low, high = fitted["words"]
-    fitted["words"] = (max(low, 520), max(high, 780))
+    fitted["words"] = (max(low, 500), max(high, 780))
     return fitted
 
 
 def _choose_summary_label(fmt_name: str, recent_summary_labels=None, source_text: str = "") -> str:
-    """Summary box only for formats where it helps; label rotates so
-    consecutive posts do not all carry the same heading.
+    """Include a summary box only occasionally and only for formats where it helps.
 
-    No summary box on a thin source: the box would only repeat the intro
-    of an already short article.
+    Avoids putting a summary box on consecutive or thin-source posts so posts
+    have varied structures.
     """
     if source_text and _source_word_count(source_text) < _SUMMARY_MIN_SOURCE_WORDS:
         return ""
     if (fmt_name or "").strip().lower() not in _SUMMARY_FORMATS:
         return ""
-    recent = {str(x).strip().lower() for x in (recent_summary_labels or []) if x}
+    recent_nonempty = [str(x).strip().lower() for x in (recent_summary_labels or []) if x]
+    if len(recent_nonempty) >= 2:
+        return ""
+    recent = set(recent_nonempty)
     for label in _SUMMARY_LABELS:
         if label.lower() not in recent:
             return label
@@ -698,7 +710,7 @@ def _choose_format(
     requested_format: str = "",
     topic_plan: dict | None = None,
 ) -> dict:
-    """Choose a structure from reader intent and story signals, not random rotation."""
+    """Choose a structure from reader intent, story signals, and varied patterns."""
     requested = (requested_format or "").strip().lower()
     for item in _FORMATS:
         if item["name"] == requested:
@@ -726,8 +738,10 @@ def _choose_format(
 
     word_count = len((source_text or "").split())
     if word_count < 900:
-        return next(item for item in _FORMATS if item["name"] == "straight news brief")
-    return next(item for item in _FORMATS if item["name"] == "news report")
+        pick_name = random.choice(["straight news brief", "narrative paragraphs", "source-matched structure"])
+    else:
+        pick_name = random.choice(["narrative paragraphs", "source-matched structure", "news report", "straight news brief"])
+    return next(item for item in _FORMATS if item["name"] == pick_name)
 
 
 def _make_draft_prompt(topic_plan: dict, source_text: str, fmt: dict, today: str, summary_label: str = "") -> str:
@@ -893,19 +907,19 @@ h2, h3, p, ul, ol, li, strong, a, and div only for the summary box when instruct
   guidance.
 - Do not speculate about who is watching, searching or affected. State only
   audience or impact the source supports.
-- Reorganise around the reader question, not the source paragraph order, and
-  explain terms and context in your own words. This is what makes the article
-  original instead of a reworded copy.
-- Do not copy source sentences or reproduce the source paragraph sequence.
+- Write in your own words in natural Hindi; do not copy source sentences
+  verbatim. For "source-matched structure", you may follow the source article's
+  natural sequence and layout; for other formats, organize around what readers
+  need to know first.
 - Do not add a generic conclusion or "Source:" footer; source attribution
   is handled separately by the publishing code.
 - Do not use em dashes, stock transitions, filler or generic AI phrases.
 - Links may only use supplied verified URLs and must genuinely help readers.
 
-For "straight news brief", write 4-7 informative paragraphs and do not use
-H2/H3 headings, lists, highlights, summary box or FAQ. A short source
-means a short article: cover the change, who gets it, what stays the
-same and what is unknown, then stop.
+For "straight news brief" or "narrative paragraphs", write clean, flowing
+paragraphs ONLY and do NOT use H2/H3 headings, bullet lists, highlights,
+summary box or FAQ. A short source means a short article: cover the key
+facts clearly, then stop.
 
 FINAL SELF-CHECK (perform internally)
 - Every factual claim is supported or clearly attributed.
@@ -1078,8 +1092,20 @@ def write_humanized_article(topic_plan: dict, recent_formats=None, recent_summar
         and fmt["name"] in recent_formats
         and _source_word_count(source_text) >= _THIN_SOURCE_WORDS
     ):
-        alt = next((f for f in _FORMATS if f["name"] not in recent_formats
-                    and f["name"] in ("news report", "deep news report", "detailed explainer")), None)
+        alt = next(
+            (
+                f for f in _FORMATS
+                if f["name"] not in recent_formats
+                and f["name"] in (
+                    "narrative paragraphs",
+                    "source-matched structure",
+                    "straight news brief",
+                    "news report",
+                    "detailed explainer",
+                )
+            ),
+            None,
+        )
         if alt:
             fmt = alt
 

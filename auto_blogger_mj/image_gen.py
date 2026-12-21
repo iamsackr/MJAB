@@ -645,9 +645,11 @@ def _fetch_bing_photo(
     min_w: int = 450,
     min_h: int = 350,
     required_terms: list[str] | None = None,
+    exclude_domains: list[str] | None = None,
 ) -> Image.Image | None:
     """Fetch a clean, non-watermarked high-res photo from Bing Images."""
     headers = {"User-Agent": "ManthanJankari/1.0 (editorial news thumbnail)"}
+    excluded = [d.lower().strip() for d in (exclude_domains or []) if d and d.strip()]
     try:
         import html as _html
         q = urllib.parse.quote((query or "").strip())
@@ -665,9 +667,12 @@ def _fetch_bing_photo(
         if not items:
             items = [("", u, "") for u in re.findall(r'"murl":"(https?://[^"]+)"', unescaped)]
         bad_domains = ("shutterstock", "gettyimages", "alamy", "istockphoto", "dreamstime", "123rf", "depositphotos", "vecteezy", "pikbest", "magnific")
-        for purl, img_url, cap in items[:8]:
+        for purl, img_url, cap in items[:10]:
             low_u = img_url.lower()
+            low_p = (purl or "").lower()
             if any(b in low_u for b in bad_domains) or ".svg" in low_u:
+                continue
+            if excluded and any(dom in low_u or dom in low_p for dom in excluded):
                 continue
             if required_terms:
                 meta_blob = f"{purl} {img_url} {cap}".lower()
@@ -937,33 +942,25 @@ def _fetch_source_article_image(source_url: str) -> Image.Image | None:
 
 
 def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path, title: str = "", source_url: str = "") -> Path:
-    """Generate and save a 1200x675 JPEG image, returning its local file path.
+    """Generate and save a distinct 1200x675 JPEG image related to the title and post content.
 
-    Fails closed: raises RuntimeError if no real story-specific AI image can be
-    generated, so a random or abstract fallback image is never published.
+    Never copies the source news article's own image.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{slug}.jpg"
 
-    # Tier 0A: Exact-moment photo OR person + scene blend when a person is named (NO AI fallback)
+    source_host = ""
+    if source_url:
+        source_host = urllib.parse.urlparse(source_url).netloc.lower().replace("www.", "")
+    exclude_domains = [source_host] if source_host and "news.google.com" not in source_host else None
+
+    # Tier 0: For named public figures, compose a real portrait (Wikimedia/Wikipedia) with a distinct scene backdrop
     person_candidates = _detect_real_person_candidates(f"{title} {prompt}")
-    is_real_event_source = bool(source_url and "trends.google.com" not in source_url and "news.google.com" not in source_url)
-
-    if person_candidates and title:
-        moment_pil = _fetch_bing_photo(title, min_w=650, min_h=360)
-        if moment_pil is not None:
-            img = _compose_person_discover_1200x675(moment_pil)
-            img = _apply_original_editorial_edits(img, slug)
-            if _is_meaningful_image(img):
-                img.save(out_path, format="JPEG", quality=95, subsampling=0, optimize=True)
-                print(f"[image_gen] Saved original-edited exact-moment photo: {out_path.name}")
-                return out_path
-
     for person_name in person_candidates:
         person_pil = _fetch_real_person_photo(person_name)
         if person_pil is not None:
-            scene_query = re.sub(re.escape(person_name), "", title or prompt, flags=re.I).strip() or (title or prompt)
-            scene_pil = _fetch_bing_photo(scene_query, min_w=600, min_h=350)
+            scene_query = re.sub(re.escape(person_name), "", prompt or title, flags=re.I).strip() or (prompt or title)
+            scene_pil = _fetch_bing_photo(scene_query, min_w=600, min_h=350, exclude_domains=exclude_domains)
             img = _compose_person_discover_1200x675(person_pil, bg_scene=scene_pil)
             img = _apply_original_editorial_edits(img, slug)
             if _is_meaningful_image(img):
@@ -971,23 +968,6 @@ def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path
                 mode = "person+scene blend" if scene_pil is not None else "real person"
                 print(f"[image_gen] Saved original-edited {mode} image for {person_name}: {out_path.name}")
                 return out_path
-
-    # Tier 0B: Real event / news photo from source_url (og:image) or Bing news photo (NO AI fallback)
-    if is_real_event_source or person_candidates:
-        event_pil = _fetch_source_article_image(source_url) or (_fetch_bing_photo(title, min_w=600, min_h=340) if title else None)
-        if event_pil is not None:
-            img = _compose_person_discover_1200x675(event_pil) if person_candidates else _fit_discover_1200x675(event_pil)
-            img = _apply_original_editorial_edits(img, slug)
-            if _is_meaningful_image(img):
-                img.save(out_path, format="JPEG", quality=95, subsampling=0, optimize=True)
-                print(f"[image_gen] Saved original-edited real event photo: {out_path.name}")
-                return out_path
-
-    # Non-negotiable: NEVER generate AI images for real-person or real-event news stories
-    if person_candidates:
-        raise RuntimeError(f"Real person photo required for {person_candidates[0]}; refusing AI-generated image.")
-    if is_real_event_source:
-        raise RuntimeError("Real event photo required from source article; refusing AI-generated image.")
 
     img_bytes = None
     full_prompt = _build_rich_visual_prompt(prompt, title, platform)
@@ -1006,42 +986,46 @@ def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path
     except Exception as exc:
         print(f"[image_gen] Gemini image generation skipped: {exc}")
 
-    # Tier 2 removed: HF InferenceClient gives 402 Payment Required and
-    # hf-inference models give 410 deprecated. Free FLUX Space below works.
-
-    # Tier 3: Free FLUX.1-schnell AI editorial image (1280x720 -> upscaled to 1920x1080)
+    # Tier 2: Free FLUX.1-schnell AI editorial image (1280x720 -> 1200x675)
     if not img_bytes:
         img_bytes = _try_flux_schnell_space(full_prompt, slug)
         if img_bytes:
             print("[image_gen] Generated original AI image via FLUX.1-schnell Space.")
 
-    # Tier 4: Backup FLUX.1-merged Space
+    # Tier 3: Backup FLUX.1-merged Space
     if not img_bytes:
         img_bytes = _try_flux_merged_space(full_prompt, slug)
         if img_bytes:
             print("[image_gen] Generated original AI image via FLUX.1-merged Space.")
 
-    # Tier 5: Free topic-specific Pollinations Full HD 1920x1080 AI image
+    # Tier 4: Free topic-specific Pollinations Full HD AI image
     if not img_bytes:
         img_bytes = _try_pollinations_image(full_prompt, slug)
         if img_bytes:
-            print("[image_gen] Generated original Full HD 1920x1080 image via Pollinations.")
+            print("[image_gen] Generated original Full HD image via Pollinations.")
 
-    if not img_bytes:
-        raise RuntimeError(
-            "All AI image generation tiers failed; refusing to publish a random or abstract fallback image."
-        )
+    if img_bytes:
+        img = Image.open(io.BytesIO(img_bytes))
+        img = _fit_discover_1200x675(img)
+        img = _apply_original_editorial_edits(img, slug)
+        if _is_meaningful_image(img):
+            img.save(out_path, format="JPEG", quality=95, subsampling=0, optimize=True)
+            return out_path
 
-    img = Image.open(io.BytesIO(img_bytes))
-    img = _fit_discover_1200x675(img)
-    img = _apply_original_editorial_edits(img, slug)
-    if not _is_meaningful_image(img):
-        raise RuntimeError(
-            "Generated image was blank or low-detail; refusing to publish."
-        )
+    # Tier 5: Non-source related photo fallback (never from the source article's own domain)
+    fallback_query = re.sub(r"[\u0900-\u097F]+", " ", prompt or "").strip() or title or prompt
+    fallback_pil = _fetch_bing_photo(fallback_query, min_w=600, min_h=340, exclude_domains=exclude_domains)
+    if fallback_pil is not None:
+        img = _fit_discover_1200x675(fallback_pil)
+        img = _apply_original_editorial_edits(img, slug)
+        if _is_meaningful_image(img):
+            img.save(out_path, format="JPEG", quality=95, subsampling=0, optimize=True)
+            print(f"[image_gen] Saved distinct related web photo: {out_path.name}")
+            return out_path
 
-    img.save(out_path, format="JPEG", quality=95, subsampling=0, optimize=True)
-    return out_path
+    raise RuntimeError(
+        "All distinct image generation and lookup tiers failed; refusing to publish without a valid image."
+    )
 
 
 def build_public_image_url(rel_repo_path: str) -> str:
