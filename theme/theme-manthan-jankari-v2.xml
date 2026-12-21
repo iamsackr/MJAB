@@ -1351,6 +1351,9 @@
     /* Mobile Drawer Top Alignment & Scroll Lock Fix */
     @media (max-width: 900px) {
       .nav-menu {
+        width: 70vw !important;
+        max-width: 70vw !important;
+        min-width: 0 !important;
         justify-content: flex-start !important;
         align-items: stretch !important;
         height: 100dvh !important;
