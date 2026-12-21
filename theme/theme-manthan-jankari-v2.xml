@@ -2629,7 +2629,7 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
       const toolsDropdown = document.getElementById('tools-dropdown');
       if (toolsDropdown && !toolsDropdown.contains(e.target)) toolsDropdown.classList.remove('active');
       const blogDropdown = document.getElementById('blog-dropdown');
-      if (blogDropdown && !blogDropdown.contains(e.target)) blogDropdown.classList.remove('active');
+      if (blogDropdown && !blogDropdown.contains(e.target) && !(navMenu && navMenu.classList.contains('active') && navMenu.contains(e.target))) blogDropdown.classList.remove('active');
 
       const shareBar = document.getElementById('skt-share-bar');
       if (shareBar && !shareBar.contains(e.target)) {
@@ -2640,7 +2640,6 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
       }
     }
     document.addEventListener('click', handleOutsideMenuTap);
-    document.addEventListener('touchstart', handleOutsideMenuTap, { passive: true });
 
 
     function generateRelatedTools(path) {
