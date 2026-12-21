@@ -3480,7 +3480,7 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
           fetch('/feeds/posts/default?alt=json&max-results=24').then(function(r) { return r.json(); }).then(function(data) {
             var entries = (data.feed && data.feed.entry) ? data.feed.entry : [];
             homeCache['all'] = entries;
-            renderHomeLatest(entries););
+            renderHomeLatest(entries);
                 var ttl = (e.title && e.title.$t) ? e.title.$t.replace(/</g, '&lt;') : '';
                 return (lnk && lnk.href && ttl) ? '<a href="' + lnk.href + '">' + ttl + '</a>' : '';
               }).filter(Boolean).join('');
