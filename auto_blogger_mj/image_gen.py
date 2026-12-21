@@ -474,6 +474,7 @@ def _build_rich_visual_prompt(prompt: str, title: str, platform: str) -> str:
     """Ensure the image generator always receives a clean, English-only 16:9 editorial prompt."""
     clean_prompt = re.sub(r"[\u0900-\u097F]+", " ", (prompt or ""))
     clean_prompt = re.sub(r"\s+", " ", clean_prompt).strip()
+    clean_prompt = re.sub(r"(?i)\b(map of india|indian map|india map|world map|country map|map|atlas|borders)\b", "editorial Indian scene", clean_prompt)
     clean_title_ascii = re.sub(r"[\u0900-\u097F]+", " ", (title or ""))
     clean_title_ascii = re.sub(r"\s+", " ", clean_title_ascii).strip()
     brands = _detect_brands(f"{title or ''} {clean_prompt}")
@@ -497,7 +498,7 @@ def _build_rich_visual_prompt(prompt: str, title: str, platform: str) -> str:
     return (
         f"{base}{brand_line}. Shot on 50mm f/1.8 lens, shallow depth of field, crisp detail, "
         "ultra-sharp 4K DSLR editorial news photography, crisp focus, high micro-contrast, "
-        "16:9 widescreen, strictly no readable body text, no watermarks."
+        "16:9 widescreen, strictly NO maps, NO map of India, NO country outlines or borders, strictly no readable body text, no watermarks."
     )
 
 
