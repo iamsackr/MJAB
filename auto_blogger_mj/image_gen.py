@@ -910,10 +910,10 @@ def _fetch_source_article_image(source_url: str) -> Image.Image | None:
             return None
         html_txt = resp.text[:150000]
         patterns = [
-            r'<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']',
-            r'<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']',
-            r'<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']',
-            r'<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']',
+            r'<meta[^>]+property=["\x27]og:image["\x27][^>]+content=["\x27]([^"\x27]+)["\x27]',
+            r'<meta[^>]+content=["\x27]([^"\x27]+)["\x27][^>]+property=["\x27]og:image["\x27]',
+            r'<meta[^>]+name=["\x27]twitter:image["\x27][^>]+content=["\x27]([^"\x27]+)["\x27]',
+            r'<meta[^>]+content=["\x27]([^"\x27]+)["\x27][^>]+name=["\x27]twitter:image["\x27]',
         ]
         cand_urls: list[str] = []
         for pat in patterns:
