@@ -4669,7 +4669,42 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
       }
 
       if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
-      if (Notification.permission === 'granted' || Notification.permission === 'denied') return;
+
+      function loadScript(src) {
+        return new Promise(function(res, rej) {
+          var s = document.createElement('script');
+          s.src = src; s.onload = res; s.onerror = rej;
+          document.head.appendChild(s);
+        });
+      }
+      function subscribeMjToken() {
+        navigator.serviceWorker.register('/firebase-messaging-sw.js').then(function() {
+          return navigator.serviceWorker.ready;
+        }).then(function(reg) {
+          return loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js')
+            .then(function() { return loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js'); })
+            .then(function() {
+              if (!firebase.apps.length) firebase.initializeApp(FB_CFG);
+              return firebase.messaging().getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+            });
+        }).then(function(token) {
+          if (!token) return;
+          var tkId = token.replace(/[^a-zA-Z0-9_-]/g, '').slice(-36);
+          return fetch(DB_URL + '/fcm_tokens/' + tkId + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: token, updated_at: Date.now() })
+          }).then(function(res) {
+            if (res && res.ok) { try { console.info('[MJ Push] Subscribed token saved'); } catch(e) {} }
+          });
+        }).catch(function(err) { try { console.warn('[MJ Push]', err); } catch(e) {} });
+      }
+
+      if (Notification.permission === 'granted') {
+        subscribeMjToken();
+        return;
+      }
+      if (Notification.permission === 'denied') return;
       if (localStorage.getItem('mj_push_opt') === 'denied') return;
 
       var banner = document.getElementById('mj-push-banner');
@@ -4691,31 +4726,7 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
             localStorage.setItem('mj_push_opt', 'denied');
             return;
           }
-          function loadScript(src) {
-            return new Promise(function(res, rej) {
-              var s = document.createElement('script');
-              s.src = src; s.onload = res; s.onerror = rej;
-              document.head.appendChild(s);
-            });
-          }
-          navigator.serviceWorker.register('/firebase-messaging-sw.js').then(function() {
-            return navigator.serviceWorker.ready;
-          }).then(function(reg) {
-            return loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js')
-              .then(function() { return loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js'); })
-              .then(function() {
-                if (!firebase.apps.length) firebase.initializeApp(FB_CFG);
-                return firebase.messaging().getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
-              });
-          }).then(function(token) {
-            if (!token) return;
-            var tkId = token.replace(/[^a-zA-Z0-9_-]/g, '').slice(-36);
-            return fetch(DB_URL + '/fcm_tokens/' + tkId + '.json', {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ token: token, updated_at: Date.now() })
-            });
-          }).catch(function(err) { try { console.warn('[MJ Push]', err); } catch(e) {} });
+          subscribeMjToken();
         });
       });
     });
