@@ -7,30 +7,6 @@
   
   <meta content='11c219454280ae7164647450ce7c4fa3' name='p:domain_verify'/>
   
-  
-  <script type='text/javascript'>
-  //<![CDATA[
-  window.addEventListener('load', function() {
-    setTimeout(function() {
-      var s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://news.google.com/swg/js/v1/swg-basic.js';
-      document.head.appendChild(s);
-    }, 1500);
-  });
-  //]]>
-  </script>
-<script>
-  (self.SWG_BASIC = self.SWG_BASIC || []).push( basicSubscriptions =&gt; {
-    basicSubscriptions.init({
-      type: &quot;NewsArticle&quot;,
-      isPartOfType: [&quot;Product&quot;],
-      isPartOfProductId: &quot;CAow3s_IDA:openaccess&quot;,
-      clientOptions: { theme: &quot;light&quot;, lang: &quot;en&quot; },
-    });
-  });
-</script>
-  
   <script type='text/javascript'>
   //<![CDATA[
   (function() {
@@ -116,7 +92,7 @@
       }
     </style>
   <b:else/>
-    <meta content='Free browser-based creator utilities, AI &amp; Tech guides, caption formatters, engagement calculators, and thumbnail previewers on Manthan Jankari.' name='description'/>
+    <meta content='Manthan Jankari: Latest Hindi news on India, Finance, Gold Silver rates, Sarkari Yojana, Jobs, Education, Auto, Tech, Cricket, Entertainment, Health &amp; Lifestyle.' name='description'/>
   </b:if>
  <script type='text/javascript'>
   //<![CDATA[
@@ -124,7 +100,7 @@
     setTimeout(function() {
       var s = document.createElement('script');
       s.async = true;
-      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-ET1PN396XB';
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-1ZSW0E6RH6';
       document.head.appendChild(s);
     }, 800);
   });
@@ -135,18 +111,18 @@
   function gtag(){dataLayer.push(arguments);}
   gtag(&#39;js&#39;, new Date());
 
-  gtag(&#39;config&#39;, &#39;G-ET1PN396XB&#39;);
+  gtag(&#39;config&#39;, &#39;G-1ZSW0E6RH6&#39;);
   </script>
   
   <script type='application/ld+json'>
   {
     &quot;@context&quot;: &quot;https://schema.org&quot;,
-    &quot;@type&quot;: &quot;WebApplication&quot;,
+    &quot;@type&quot;: &quot;NewsMediaOrganization&quot;,
     &quot;name&quot;: &quot;Manthan Jankari&quot;,
     &quot;url&quot;: &quot;https://www.manthanjankari.com/&quot;,
-    &quot;applicationCategory&quot;: &quot;UtilitiesApplication&quot;,
+    &quot;inLanguage&quot;: &quot;hi-IN&quot;,
     &quot;operatingSystem&quot;: &quot;All&quot;,
-    &quot;description&quot;: &quot;Free 100% client-side social media creator tools, caption formatters, calculators, and daily Tech &amp; AI guides.&quot;,
+    &quot;description&quot;: &quot;Manthan Jankari — Trusted Hindi news portal for India news, Finance, Gold Silver rates, Sarkari Yojana, Jobs, Education, Auto, Tech, Cricket, and Entertainment.&quot;,
     &quot;offers&quot;: {
       &quot;@type&quot;: &quot;Offer&quot;,
       &quot;price&quot;: &quot;0.00&quot;,
@@ -2644,6 +2620,16 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
         if (am) am.style.display = 'none';
       }
     }
+    window.addEventListener('pageshow', function() {
+      document.documentElement.classList.remove('mj-menu-open');
+      document.body.classList.remove('mj-menu-open');
+    });
+    window.addEventListener('resize', function() {
+      if (window.innerWidth > 900) {
+        document.documentElement.classList.remove('mj-menu-open');
+        document.body.classList.remove('mj-menu-open');
+      }
+    });
     document.addEventListener('click', handleOutsideMenuTap);
 
 
