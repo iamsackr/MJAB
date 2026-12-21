@@ -1424,41 +1424,6 @@
   }
   //]]>
   </script>
-  <script type='text/javascript'>
-  //<![CDATA[
-  (function() {
-    function cleanGoogleTranslateUI() {
-      document.querySelectorAll('.nav-brand').forEach(function(el) {
-        el.classList.add('notranslate');
-        el.setAttribute('translate', 'no');
-      });
-      if (document.documentElement.getAttribute('dir') !== 'ltr') {
-        document.documentElement.setAttribute('dir', 'ltr');
-      }
-      if (document.body && document.body.style.top && document.body.style.top !== '0px') {
-        document.body.style.top = '0px';
-        document.body.style.position = '';
-      }
-      document.querySelectorAll('.goog-te-banner-frame, .goog-te-menu-frame, .goog-te-balloon-frame, #goog-gt-tt').forEach(function(el) {
-        el.style.display = 'none';
-      });
-    }
-    document.addEventListener('DOMContentLoaded', cleanGoogleTranslateUI);
-    var cleanScheduled = false;
-    new MutationObserver(function() {
-      if (cleanScheduled) return;
-      cleanScheduled = true;
-      requestAnimationFrame(function() {
-        cleanScheduled = false;
-        cleanGoogleTranslateUI();
-      });
-    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'dir'] });
-    setInterval(function() {
-      if (document.querySelector('.goog-te-banner-frame, body > .skiptranslate')) cleanGoogleTranslateUI();
-    }, 2000);
-  })();
-  //]]>
-  </script>
 </head>
 <body expr:class='(data:view.isHomepage ? &quot;is-home&quot; : &quot;is-tool-page&quot;)'>
 
@@ -4401,10 +4366,19 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
     setTimeout(scanCards, 1200);
     setTimeout(scanCards, 3000);
     var scanTimer = null;
-    new MutationObserver(function() {
+    var scanRunning = false;
+    var scanObs = new MutationObserver(function() {
+      if (scanRunning) return;
       clearTimeout(scanTimer);
-      scanTimer = setTimeout(scanCards, 250);
-    }).observe(document.body, { childList: true, subtree: true });
+      scanTimer = setTimeout(function() {
+        scanRunning = true;
+        try { scanCards(); } finally { scanRunning = false; }
+      }, 250);
+    });
+    ['skt-home-featured-wrap', 'skt-home-latest-grid', 'skt-home-trending-grid', 'skt-related-grid', 'skt-latest-24h-grid', 'skt-trending-7d-grid'].forEach(function(gid) {
+      var g = document.getElementById(gid);
+      if (g) scanObs.observe(g, { childList: true });
+    });
   })();
   //]]>
   </script>
@@ -4662,12 +4636,15 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
       });
       if (changed) localStorage.setItem('skt_comment_counts', JSON.stringify(cache));
     }
+    var ccRunning = false;
     new MutationObserver(function(mutations) {
+      if (ccRunning) return;
       for (var i = 0; i < mutations.length; i++) {
         var node = mutations[i].target;
         var el = node.nodeType === 1 ? node : node.parentElement;
         if (el && el.closest && el.closest('.disqus-comment-count')) {
-          cleanCounts();
+          ccRunning = true;
+          try { cleanCounts(); } finally { ccRunning = false; }
           return;
         }
       }
