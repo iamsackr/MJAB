@@ -1347,6 +1347,26 @@
       .nav-links { gap: 24px !important; }
       .nav-menu { gap: 16px !important; }
     }
+
+    /* Mobile Drawer Top Alignment & Scroll Lock Fix */
+    @media (max-width: 900px) {
+      .nav-menu {
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overscroll-behavior: contain !important;
+        -webkit-overflow-scrolling: touch;
+        padding-top: max(18px, env(safe-area-inset-top)) !important;
+      }
+      .mobile-menu-close, .mobile-menu-search {
+        flex-shrink: 0 !important;
+      }
+    }
+    html.mj-menu-open, body.mj-menu-open {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
   ]]></b:skin>
   
   <script type='text/javascript'>
@@ -2571,7 +2591,10 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
                 e.preventDefault();
                 e.stopPropagation();
                 navMenu.classList.toggle('active');
-                if (mobileToggleInput) mobileToggleInput.checked = navMenu.classList.contains('active');
+                var isOpen = navMenu.classList.contains('active');
+                if (mobileToggleInput) mobileToggleInput.checked = isOpen;
+                document.documentElement.classList.toggle('mj-menu-open', isOpen);
+                document.body.classList.toggle('mj-menu-open', isOpen);
                 if (navMenu.classList.contains('active') && window.sktLoadTranslate) window.sktLoadTranslate();
             });
         }
@@ -2587,6 +2610,7 @@ DISQUS_SHORTNAME=social-kit-tools</b:widget-setting>
         if (!navMenu.contains(e.target) && (!menuToggle || !menuToggle.contains(e.target))) {
           navMenu.classList.remove('active');
           if (mobileToggleInput) mobileToggleInput.checked = false;
+      document.documentElement.classList.remove('mj-menu-open'); document.body.classList.remove('mj-menu-open');
         }
       }
 
