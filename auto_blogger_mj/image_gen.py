@@ -941,11 +941,102 @@ def _fetch_source_article_image(source_url: str) -> Image.Image | None:
     return None
 
 
-def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path, title: str = "", source_url: str = "") -> Path:
-    """Generate and save a distinct 1200x675 JPEG image related to the title and post content.
+def _try_gemini_clean_image(src_pil: Image.Image, model: str, api_key: str) -> bytes | None:
+    """Use Gemini image-to-image to remove media logos, watermarks, and text banners from a news photo."""
+    import time as _time
 
-    Never copies the source news article's own image.
-    """
+    buf = io.BytesIO()
+    src_pil.convert("RGB").save(buf, format="JPEG", quality=92)
+    b64_img = base64.b64encode(buf.getvalue()).decode("ascii")
+    clean_prompt = (
+        "Clean this news photograph for an editorial thumbnail: completely remove any news channel logo, "
+        "media watermark, corner badge, website URL, or text banner/overlay from the image, seamlessly "
+        "inpainting those areas so the background looks completely natural. Keep the exact same people, "
+        "faces, outfits, expressions, event, and scene unchanged. Enhance clarity, lighting, and color "
+        "slightly for a crisp 16:9 editorial photograph with zero text and zero logos."
+    )
+    url = f"{_BASE_URL}/models/{model}:generateContent?key={api_key}"
+    configs = [
+        {"responseModalities": ["TEXT", "IMAGE"], "imageConfig": {"aspectRatio": "16:9"}},
+        {"responseModalities": ["TEXT", "IMAGE"]},
+    ]
+    for gen_cfg in configs:
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {"text": clean_prompt},
+                        {"inlineData": {"mimeType": "image/jpeg", "data": b64_img}},
+                    ]
+                }
+            ],
+            "generationConfig": gen_cfg,
+        }
+        for attempt in range(2):
+            resp = requests.post(url, json=payload, timeout=60)
+            if resp.status_code == 200:
+                candidates = resp.json().get("candidates") or []
+                for cand in candidates:
+                    for part in cand.get("content", {}).get("parts") or []:
+                        inline = part.get("inlineData") or {}
+                        if inline.get("data"):
+                            return base64.b64decode(inline["data"])
+                return None
+            if resp.status_code in (500, 503) and attempt == 0:
+                _time.sleep(3)
+                continue
+            if resp.status_code != 400:
+                print(f"[image_gen] {model} clean returned {resp.status_code}: {resp.text[:140]}")
+                return None
+            break
+    return None
+
+
+def _clean_source_thumbnail(src_pil: Image.Image, slug: str) -> Image.Image:
+    """Remove source media logos/watermarks/tickers and enhance the event photo cleanly."""
+    cleaned_pil = None
+    try:
+        api_key = get_api_key()
+        for model in _discover_gemini_image_models(api_key):
+            if "imagen" in model.lower():
+                continue
+            cleaned_bytes = _try_gemini_clean_image(src_pil, model, api_key)
+            if cleaned_bytes:
+                candidate = Image.open(io.BytesIO(cleaned_bytes)).convert("RGB")
+                if candidate.width >= 500 and candidate.height >= 280:
+                    cleaned_pil = candidate
+                    print(f"[image_gen] Removed media logo & cleaned source photo via {model}.")
+                    break
+    except Exception as exc:
+        print(f"[image_gen] Gemini source-photo clean skipped: {exc}")
+
+    if cleaned_pil is None:
+        # Deterministic margin trim: removes typical corner channel logos (left/right/top) and bottom news tickers
+        w, h = src_pil.size
+        left = int(w * 0.07)
+        right = int(w * 0.93)
+        top = int(h * 0.04)
+        bottom = int(h * 0.89)
+        if (right - left) >= 400 and (bottom - top) >= 225:
+            cleaned_pil = src_pil.convert("RGB").crop((left, top, right, bottom))
+        else:
+            cleaned_pil = src_pil.convert("RGB")
+        print("[image_gen] Applied margin-trim + editorial clean to source event photo.")
+
+    img = _fit_discover_1200x675(cleaned_pil)
+    return _apply_original_editorial_edits(img, slug)
+
+
+def generate_discover_image(
+    prompt: str,
+    slug: str,
+    platform: str,
+    out_dir: Path,
+    title: str = "",
+    source_url: str = "",
+    category: str = "",
+) -> Path:
+    """Generate and save a clean 1200x675 JPEG image related to the title and post content."""
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{slug}.jpg"
 
@@ -954,7 +1045,22 @@ def generate_discover_image(prompt: str, slug: str, platform: str, out_dir: Path
         source_host = urllib.parse.urlparse(source_url).netloc.lower().replace("www.", "")
     exclude_domains = [source_host] if source_host and "news.google.com" not in source_host else None
 
-    # Tier 0: For named public figures, compose a real portrait (Wikimedia/Wikipedia) with a distinct scene backdrop
+    # Tier 0A: For event/news categories (politics/India, entertainment, cricket, etc.), use the exact
+    # source event photograph with source media logos/watermarks/banners cleaned off.
+    event_categories = {
+        "india", "entertainment", "cricket", "lifestyle", "festival",
+        "auto", "tech", "finance", "sarkari yojana", "jobs", "education",
+    }
+    if source_url and ((category or "").strip().lower() in event_categories or not category):
+        src_pil = _fetch_source_article_image(source_url)
+        if src_pil is not None:
+            img = _clean_source_thumbnail(src_pil, slug)
+            if _is_meaningful_image(img):
+                img.save(out_path, format="JPEG", quality=95, subsampling=0, optimize=True)
+                print(f"[image_gen] Saved cleaned source event thumbnail ({category or 'news'}): {out_path.name}")
+                return out_path
+
+    # Tier 0B: For named public figures, compose a real portrait (Wikimedia/Wikipedia) with a distinct scene backdrop
     person_candidates = _detect_real_person_candidates(f"{title} {prompt}")
     for person_name in person_candidates:
         person_pil = _fetch_real_person_photo(person_name)

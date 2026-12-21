@@ -162,6 +162,7 @@ def _finalize_and_publish(
                     out_dir=_IMAGES_DIR,
                     title=title,
                     source_url=chosen_plan.get("source_url") or "",
+                    category=chosen_plan.get("category") or "",
                 )
                 break
             except Exception as img_exc:
