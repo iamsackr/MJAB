@@ -811,12 +811,13 @@ EDITORIAL DECISIONS (perform internally; do not output)
 6. Make sure the headline's promise can be fully delivered by the body.
 
 HEADLINE
-Write ONE punchy, high-CTR Google Discover headline (50-75 characters) in natural conversational Hindi.
-- Name the exact brand, scheme, person or topic clearly so readers immediately recognize it.
-- Lead with the biggest impact, verified number, rule change, twist or hidden condition (e.g., "सिर्फ ₹97 में 300GB डेटा! जानिए 20 दिन बाद क्या बदलेगा" instead of a flat literal question).
-- Build a genuine curiosity gap around a specific verified detail, consequence or limitation — never dry/robotic phrasing.
+Write ONE punchy, high-CTR Google Discover headline (50-75 characters) in natural, idiomatic Hindi.
+- Name the exact brand, scheme, person or topic clearly (e.g., BSNL, RBI, Delhi DTC) so readers immediately recognize it.
+- Lead with the strongest verified number, direct impact, rule change or real reason — never a dry generic label like "बाजार का हाल" or "बड़ी अपडेट".
+- Plain-sense test: If read aloud, it must make complete logical and grammatical sense in 2 seconds. Never twist a plan validity, date or fact into an awkward/nonsensical question.
+- Build natural curiosity from a real verified detail, condition or consequence — never forced riddles, robotic translationese or vague clickbait.
 - Do not copy the source headline or lightly rearrange its wording.
-- Do not use vague clickbait, fake urgency, unsupported superlatives or ALL CAPS.
+- Do not use fake urgency, unsupported superlatives or ALL CAPS.
 - Never promise a setting, warning, feature, price, date or consequence that
   the article does not actually explain.
 
@@ -1000,32 +1001,28 @@ ARTICLE:
 
 def _review_headline(article: dict, topic_plan: dict, source_text: str, today: str) -> dict:
     """Generate and select a stronger truthful headline without changing article facts."""
-    if providers_degraded() and 35 <= len(article.get("title") or "") <= 78 \
-            and 100 <= len(article.get("search_description") or "") <= 165:
-        # Draft headline already meets the bar; do not burn the last free
-        # quota on a polish call when Gemini is exhausted. A weak draft
-        # headline still gets the review call below.
-        print("[writer] Headline review skipped (providers degraded); draft headline already in range.")
-        return article
-    prompt = f"""You are a strict headline editor for {SITE_NAME}.
+    prompt = f"""You are a strict Hindi headline editor for {SITE_NAME}.
 Today's date: {today}
 
-Choose or improve the headline for the article below. First create five genuinely
-different candidate headlines internally, then score them against this rubric:
+Write 3 genuinely different Hindi candidate headlines, then pick the single best one.
+Every candidate MUST:
+1. Be in natural, conversational Hindi (never clunky literal translationese).
+2. Name the main brand, scheme, person or place clearly.
+3. Lead with the sharpest verified fact, number, rule change or real reason — never dry/generic endings like "बाजार का हाल" or "जानिए पूरा मामला".
+4. Pass the 2-second sense test: when read aloud, it must immediately make logical sense and match what the article actually says (e.g., never turn a 20-day validity into "20 दिन बाद क्या बदलेगा").
+
+Score candidates on:
 - factual accuracy and delivery by the article: 30
-- specific curiosity: 25
-- reader relevance: 20
-- clarity and natural language: 15
-- concise wording: 10
+- natural Hindi clarity & immediate sense: 25
+- specific curiosity & reader hook: 25
+- reader relevance: 10
+- concise wording (50-75 chars): 10
 
 Reject any candidate that exaggerates, implies unsupported urgency, hides the
-subject, or promises information the article does not contain. Accuracy is a
-hard requirement, not a score that can be traded away.
-
-Prefer approximately 50-75 characters, but clarity and truth take priority.
+subject, sounds robotic/confusing, or promises information the article does not contain.
 Do not copy the source headline. Do not use ALL CAPS or vague clickbait.
 
-Also improve the search description to 135-155 characters where practical.
+Also improve the search description to 135-155 characters in Hindi where practical.
 It must accurately summarize the article and must not simply repeat the title.
 
 STORY: {topic_plan.get('topic', '')}
@@ -1041,8 +1038,10 @@ ARTICLE:
 
 Return JSON only:
 {{
-  "title": "one selected final headline",
-  "search_description": "accurate search description"
+  "candidates": ["option 1", "option 2", "option 3"],
+  "sense_check": "one short sentence confirming the winner makes immediate sense and matches the body",
+  "title": "one selected final Hindi headline",
+  "search_description": "accurate Hindi search description"
 }}
 """
     try:
