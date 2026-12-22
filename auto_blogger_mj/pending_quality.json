@@ -54,10 +54,11 @@
       "editorial_review_required": true
     },
     "reasons": [
-      "judge failed: Unterminated string starting at: line 7 column 5 (char 162)"
+      "unsupported claims: ['The article claims the plan was introduced on December 21, 2026, which is not mentioned in the reference.', \"The article refers to BSNL as 'Boston National Service Limited', whereas the reference identifies it as a government telecom company (Bharat Sanchar Nigam Limited).\"]"
     ],
-    "attempts": 0,
-    "saved_at": "2026-12-21T14:59:59.915007+00:00"
+    "attempts": 1,
+    "saved_at": "2026-12-21T14:59:59.915007+00:00",
+    "next_retry_at": "2026-12-22T03:48:33.421703+00:00"
   },
   {
     "plan": {
