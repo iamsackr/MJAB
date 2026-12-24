@@ -56,8 +56,9 @@
     "reasons": [
       "too much copied wording from source (15%)"
     ],
-    "attempts": 0,
-    "saved_at": "2026-12-24T02:51:38.324295+00:00"
+    "attempts": 1,
+    "saved_at": "2026-12-24T02:51:38.324295+00:00",
+    "next_retry_at": "2026-12-24T05:48:41.977358+00:00"
   },
   {
     "plan": {
