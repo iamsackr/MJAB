@@ -56,9 +56,9 @@
     "reasons": [
       "article too short"
     ],
-    "attempts": 1,
+    "attempts": 2,
     "saved_at": "2026-12-25T06:59:21.496019+00:00",
-    "next_retry_at": "2026-12-25T10:48:34.417991+00:00"
+    "next_retry_at": "2026-12-25T13:48:12.295791+00:00"
   },
   {
     "plan": {
