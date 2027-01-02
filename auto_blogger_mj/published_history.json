@@ -2231,6 +2231,24 @@
       "reddit_shared": false,
       "tumblr_shared": false,
       "threads_shared": false
+    },
+    {
+      "published_at": "2027-01-02T10:14:44.694083+00:00",
+      "title": "Nvidia \u0935\u093f\u0935\u093e\u0926: \u0905\u092e\u0947\u0930\u093f\u0915\u093e \u092e\u0947\u0902 \u0928\u092f\u093e \u0915\u093e\u0928\u0942\u0928 \u0932\u093e\u0917\u0942, \u091a\u0940\u0928 \u092a\u0930 AI \u091a\u093f\u092a \u092a\u094d\u0930\u0924\u093f\u092c\u0902\u0927 \u0938\u0916\u094d\u0924",
+      "category": "Tech",
+      "source_title": "U.S. restricts China's access to AI chips following Nvidia scandal",
+      "source_url": "https://www.thehindu.com/news/international/us-restricts-chinas-access-to-ai-chips-following-nvidia-scandal/article71882798.ece",
+      "fingerprint": "d4517d63413631c5",
+      "url": "https://www.manthanjankari.com/2027/01/us-china-ai-chip-ban-nvidia-law.html",
+      "image": "auto_blogger_mj/images/20270102-1013-us-china-ai-chip-ban-nvidia-law.jpg",
+      "format": "straight news brief",
+      "summary_label": "",
+      "x_shared": true,
+      "telegram_shared": true,
+      "whatsapp_shared": false,
+      "reddit_shared": false,
+      "tumblr_shared": false,
+      "threads_shared": false
     }
   ]
 }
